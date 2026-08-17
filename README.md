@@ -4,6 +4,8 @@
 직접 고른 4인 파티와 구조화된 로테이션의 파티 DPS를 계산하는 브라우저용
 시뮬레이터입니다.
 
+개발 프리뷰: <https://kumoh2.github.io/jh-genshin-sim/>
+
 이 프로젝트의 우선순위는 다음과 같습니다.
 
 > Correctness -> Explainability -> Testability -> Performance
