@@ -1,5 +1,13 @@
 # Damage formula
 
+## Implementation status
+
+The Phase 2 Direct Hit Lab implements the `KNOWN` non-reaction path from base
+terms through damage bonus, expected crit, defense, and resistance. It accepts
+only explicit user/synthetic inputs and returns every factor plus warnings.
+Amplifying, additive, and transformative reactions remain `UNSUPPORTED` in the
+browser operation until their later phases and versioned fixtures land.
+
 ## Sources
 
 - [KQM Damage Formula](https://library.keqingmains.com/combat-mechanics/damage/damage-formula), checked 2026-08-18.
@@ -10,7 +18,8 @@
 
 ## Ordinary direct damage
 
-`KNOWN` KQM baseline:
+`KNOWN` KQM baseline (the current non-reaction operation stops after the
+resistance factor):
 
 ```text
 Damage = (sum(BaseDamage * BaseDamageMultiplier) + AdditiveBaseDamageBonus)
@@ -67,8 +76,10 @@ DefenseFactor = (CharacterLevel + 100)
                  * (1 - DefenseIgnore))
 ```
 
-KQM documents a 90% cap on defense reduction. Reduction and ignore remain
-separate terms and their clamped values are logged.
+KQM documents a 90% cap on defense reduction, so the requested and effective
+reduction are both logged. Defense ignore remains a separate input and is not
+given an invented cap; inputs that make the documented denominator non-positive
+are rejected as mathematically invalid.
 
 ## Enemy resistance
 
@@ -122,35 +133,42 @@ multiplier need versioned data fixtures before implementation.
 
 ## Explainable output
 
-Planned `FormulaBreakdown`:
+The implemented direct-hit `FormulaBreakdown` retains:
 
 ```rust
 struct FormulaBreakdown {
     base_terms: Vec<ResolvedBaseTerm>,
-    additive_base_terms: Vec<ResolvedAdditiveTerm>,
-    damage_bonus: Ratio,
-    target_reduction: Ratio,
+    base_damage_sum: f64,
+    additive_base_damage: f64,
+    damage_multiplier: f64,
     crit: CritBreakdown,
     defense: DefenseBreakdown,
     resistance: ResistanceBreakdown,
-    reaction: ReactionBreakdown,
-    final_damage: DamageAmount,
+    final_damage: f64,
 }
 ```
 
-Release results may aggregate these by action, but debug mode keeps the
-per-hit breakdown.
+It also returns resolved base terms and typed clamping warnings. A future full
+simulation may add reaction and source-record breakdowns without moving any
+formula into JavaScript.
 
 ## Test matrix
 
+Implemented direct-hit coverage:
+
 - ATK/DEF/HP/EM single and mixed scaling;
-- flat vs percentage stat ordering;
 - additive base bonus placement;
 - crit clamp at negative, 0, 100%, and above 100%;
 - defense equal-level baseline, reduction cap, and ignore interaction;
 - resistance negative, middle, and 75% boundary branches;
+- safe monotonic properties where no conditional mechanic changes;
+- deterministic synthetic hand fixture (`4050`) executed through Core and the
+  WASM DTO boundary.
+
+Future phase coverage:
+
+- flat vs percentage stat aggregation ordering;
 - forward/reverse Melt and Vaporize;
 - Spread/Aggravate placement;
 - representative transformative reaction;
-- monotonic properties where no conditional mechanic changes;
-- fixtures compared to KQM worked values and gcsim logs.
+- future reaction fixtures compared to KQM worked values and gcsim logs.

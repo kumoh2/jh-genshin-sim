@@ -33,6 +33,18 @@
 - two constructed identical runs yield equal processed sequences and timeline;
 - disabled trace stores no entries.
 
+## Phase 2 direct-hit exact tests
+
+- ATK/DEF/Max HP/EM single-term and mixed-term contribution placement;
+- synthetic hand fixture with final expected damage `4050`;
+- expected-crit clamping below 0 and above 100%;
+- equal-level defense baseline, 90% reduction cap, and ignore interaction;
+- negative, standard, and high-resistance branches including boundaries;
+- non-finite and invalid-domain inputs return typed errors;
+- identical inputs return identical full breakdowns;
+- the versioned WASM DTO fixture returns the same Core result and rejects an
+  unsupported schema version.
+
 ## Combat unit-test catalog
 
 Required focused tests as phases land:
@@ -139,7 +151,9 @@ distribution-level behavior. It may not affect expected-mode results.
 
 ## Browser validation
 
-After WASM/UI phases, smoke and persistence tests cover:
+The current Direct Hit Lab smoke test covers WASM initialization, the `4050`
+fixture, live form editing, factor rendering, and absence of a DPS claim.
+After the full WASM/UI phases, smoke and persistence tests additionally cover:
 
 - Windows Chrome/Edge;
 - macOS Safari/Chrome;

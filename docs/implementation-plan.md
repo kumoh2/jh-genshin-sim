@@ -31,9 +31,15 @@ types for later work but must not return fabricated combat results.
 
 ## Phase 2 — Character stats, enemy, and basic damage
 
+- **Status:** the direct-hit formula vertical slice is implemented; full build
+  aggregation and versioned enemy/character catalogs remain pending.
 - **Goal:** calculate non-reaction direct expected damage with full breakdown.
-- **Implementation:** static/dynamic stat blocks, scaling terms, expected crit,
-  DEF/RES, enemy dummy, `FormulaBreakdown`.
+- **Implemented slice:** user-resolved ATK/DEF/Max HP/EM scaling terms, additive
+  base damage, expected crit, DEF/RES, typed warnings/errors, provenance, and
+  `FormulaBreakdown`. Inputs are synthetic or user-provided, never silently
+  selected game data.
+- **Remaining implementation:** static/dynamic stat blocks and versioned enemy
+  and character data compilation.
 - **Tests:** KQM formula unit matrix, resistance branch boundaries, defense
   reduction/ignore, monotonic property tests.
 - **Acceptance:** one synthetic hit matches hand/KQM fixtures within documented
@@ -132,6 +138,8 @@ types for later work but must not return fabricated combat results.
 
 ## Phase 10 — WASM API
 
+- **Status:** a versioned WASM boundary is implemented for the Phase 2 direct-
+  hit operation only; the canonical full `simulate` operation remains pending.
 - **Goal:** expose the canonical simulation call safely to browsers.
 - **Implementation:** `simulation-wasm`, versioned serde DTOs, validation error
   mapping, compact/full trace options, reproducible input hash.
@@ -143,6 +151,9 @@ types for later work but must not return fabricated combat results.
 
 ## Phase 11 — React UI
 
+- **Status:** a framework-free Direct Hit Lab exercises the real WASM/Core
+  formula at the Pages root. The full React team/rotation application described
+  below remains pending.
 - **Goal:** provide functional team/build/artifact/rotation/enemy/result screens.
 - **Implementation:** React + TypeScript + Vite; action add/delete/reorder;
   contribution/breakdown/timeline views; an SVG horizontal stacked DPS chart;

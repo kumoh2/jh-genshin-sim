@@ -14,7 +14,7 @@ same simulation API.
 
 ```mermaid
 flowchart TD
-    UI[React UI] --> APP[Application layer]
+    UI[Browser UI; future React UI] --> APP[Application layer]
     APP --> WASM[WASM adapter]
     WASM --> API[Simulation API]
     API --> CORE[simulation-core]
@@ -38,7 +38,7 @@ Windows, and Linux.
 crates/
   simulation-core/     pure domain model, event engine, combat rules
   simulation-data/     future loaders, schema validation, data compilation
-  simulation-wasm/     future serde/wasm-bindgen boundary
+  simulation-wasm/     serde/wasm-bindgen boundary for implemented operations
 data/
   characters/
   weapons/
@@ -46,11 +46,13 @@ data/
   presets/
 docs/
 web/                    future React + TypeScript + Vite application
+site/                   current framework-free Direct Hit Lab
 tests/fixtures/         future cross-engine golden fixtures
 ```
 
-Only `simulation-core` exists in Phase 1. Empty scaffolding for later crates is
-not created because it would imply functionality that is not implemented.
+`simulation-core` owns all formulas and domain validation. `simulation-wasm`
+currently exposes only the implemented direct-hit operation; its presence does
+not imply that the future full simulation API or character catalog exists.
 
 ## Public boundary
 
@@ -129,7 +131,7 @@ Planned internal boundaries:
 | `event`, `queue`, `engine` | deterministic scheduling only |
 | `rotation` | structured actions; no parser strings in Core |
 | `stats` | static aggregation and effective dynamic stats |
-| `combat::damage` | pure direct/reaction formula and breakdown |
+| `damage` | implemented pure non-reaction direct formula and breakdown; reaction placement pending |
 | `combat::icd` | tag/group rules and per-owner/target state |
 | `element::aura` | fixed-point gauge and decay |
 | `reaction` | reaction selection, consumption, outcomes |

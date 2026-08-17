@@ -5,273 +5,309 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="4인 파티와 구조화된 로테이션으로 원신 전투를 계산하기 위한 오픈소스 시뮬레이터 앱입니다."
+      content="출처가 기록된 Rust 피해 공식으로 비반응 단일 타격의 기대 피해를 계산하는 Direct Hit Lab입니다."
     />
-    <meta name="theme-color" content="#07111f" />
-    <title>파티 시뮬레이터 · JH Genshin Sim</title>
+    <meta name="theme-color" content="#07101c" />
+    <title>Direct Hit Lab · JH Genshin Sim</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
   </head>
   <body>
+    <a class="skip-link" href="#calculator">계산기 입력으로 건너뛰기</a>
+
     <div class="app-shell">
-      <aside class="sidebar">
-        <a class="brand" href="./" aria-label="JH Genshin Sim">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="JH Genshin Sim Direct Hit Lab 홈">
           <span class="brand-mark" aria-hidden="true">JH</span>
           <span class="brand-copy">
-            <strong>Genshin Sim</strong>
-            <small>Open source</small>
+            <strong>Direct Hit Lab</strong>
+            <small>JH Genshin Sim</small>
           </span>
         </a>
 
-        <nav class="primary-nav" aria-label="앱 메뉴">
-          <a class="nav-item active" href="./" aria-current="page" aria-label="시뮬레이터">
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
-            </svg>
-            <span>시뮬레이터</span>
+        <nav class="topnav" aria-label="페이지 바로가기">
+          <a href="#calculator" aria-current="page">계산기</a>
+          <a href="#method">계산 근거</a>
+          <a
+            href="https://github.com/kumoh2/jh-genshin-sim"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub <span aria-hidden="true">↗</span>
           </a>
-          <span class="nav-item disabled" aria-disabled="true">
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M5 5h14v14H5zM8 9h8M8 13h8M8 17h5" />
-            </svg>
-            <span>빌드 보관함</span>
-            <small>준비 중</small>
-          </span>
-          <span class="nav-item disabled" aria-disabled="true">
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M5 7h14M7 3v4M17 3v4M7 11h4v4H7zM13 11h4v4h-4zM7 17h4v4H7z" />
-            </svg>
-            <span>게임 데이터</span>
-            <small>준비 중</small>
-          </span>
         </nav>
 
-        <div class="sidebar-footer">
-          <div class="core-status">
-            <span class="status-dot" aria-hidden="true"></span>
-            <div>
-              <strong>simulation-core</strong>
-              <small>Phase 1 · deterministic</small>
-            </div>
-          </div>
-          <a
-            class="repo-link"
-            href="https://github.com/kumoh2/jh-genshin-sim"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub repository
-            <span aria-hidden="true">&#8599;</span>
-          </a>
+        <div class="engine-state" id="engine-state" data-state="loading" role="status" aria-live="polite">
+          <span class="state-dot" aria-hidden="true"></span>
+          <span id="engine-state-text">Rust WASM 불러오는 중</span>
         </div>
-      </aside>
+      </header>
 
-      <main class="app-main">
-        <header class="app-header">
+      <main>
+        <section class="hero" aria-labelledby="page-title">
           <div>
-            <p>Manual simulation</p>
-            <h1>파티 시뮬레이터</h1>
-          </div>
-          <div class="header-actions">
-            <span class="version-badge">Engine v0.1.0</span>
-            <button class="icon-button" type="button" aria-label="설정" disabled>
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
-                <path d="m19 13.7 1.4 1.1-2 3.5-1.7-.7a8 8 0 0 1-2.3 1.3l-.3 1.8h-4l-.3-1.8a8 8 0 0 1-2.3-1.3l-1.7.7-2-3.5 1.4-1.1a8.7 8.7 0 0 1 0-2.7L3.8 9.9l2-3.5 1.7.7a8 8 0 0 1 2.3-1.3L10.1 4h4l.3 1.8a8 8 0 0 1 2.3 1.3l1.7-.7 2 3.5L19 11a8.7 8.7 0 0 1 0 2.7Z" />
-              </svg>
-            </button>
-          </div>
-        </header>
-
-        <section class="phase-notice" aria-label="개발 상태 안내">
-          <span class="notice-icon" aria-hidden="true">i</span>
-          <div>
-            <strong>Phase 1 엔진 프리뷰</strong>
-            <p>
-              이벤트 엔진만 구현된 단계입니다. 전투 규칙과 데이터가 검증되기 전에는
-              시뮬레이션 결과를 표시하지 않습니다.
+            <p class="eyebrow">Phase 2 · source-backed vertical slice</p>
+            <h1 id="page-title">단일 타격 기대 피해 계산기</h1>
+            <p class="hero-copy">
+              비반응 직접 타격 하나를 Rust Core에서 계산하고, 최종값을 만든 모든 공식을
+              factor별로 보여줍니다.
             </p>
           </div>
-          <span class="notice-tag">NO ESTIMATED DPS</span>
+          <div class="scope-card" aria-label="지원 범위">
+            <strong>현재 지원 범위</strong>
+            <span>Expected crit</span>
+            <span>DEF · RES</span>
+            <span>Formula breakdown</span>
+          </div>
         </section>
 
-        <div class="workspace">
-          <section class="panel team-panel" aria-labelledby="team-title">
+        <aside class="sample-notice" aria-label="합성 검증 예제 안내">
+          <span class="notice-mark" aria-hidden="true">i</span>
+          <div>
+            <strong>합성 검증 예제가 입력되어 있습니다.</strong>
+            <p>
+              실제 게임 개체나 장비를 재현하지 않는 사용자 입력값입니다. 초기값의 검증
+              결과는 정확히 <b>4,050</b>이어야 합니다.
+            </p>
+          </div>
+          <span class="notice-tag">SYNTHETIC FIXTURE</span>
+        </aside>
+
+        <div class="lab-grid">
+          <section class="panel input-panel" id="calculator" aria-labelledby="input-title">
             <div class="panel-heading">
               <div>
-                <p>Input 01</p>
-                <h2 id="team-title">파티 구성</h2>
+                <p class="eyebrow">Input</p>
+                <h2 id="input-title">타격 조건</h2>
               </div>
-              <span class="count-badge">0 / 4</span>
+              <span class="schema-badge">schema v1</span>
             </div>
 
-            <div class="character-list">
-              <button class="character-slot" type="button" disabled>
-                <span class="slot-number">01</span>
-                <span class="slot-avatar" aria-hidden="true">+</span>
-                <span class="slot-copy">
-                  <strong>캐릭터 선택</strong>
-                  <small>캐릭터 데이터 준비 중</small>
-                </span>
-                <span class="slot-key">A</span>
-              </button>
-              <button class="character-slot" type="button" disabled>
-                <span class="slot-number">02</span>
-                <span class="slot-avatar" aria-hidden="true">+</span>
-                <span class="slot-copy">
-                  <strong>캐릭터 선택</strong>
-                  <small>캐릭터 데이터 준비 중</small>
-                </span>
-                <span class="slot-key">B</span>
-              </button>
-              <button class="character-slot" type="button" disabled>
-                <span class="slot-number">03</span>
-                <span class="slot-avatar" aria-hidden="true">+</span>
-                <span class="slot-copy">
-                  <strong>캐릭터 선택</strong>
-                  <small>캐릭터 데이터 준비 중</small>
-                </span>
-                <span class="slot-key">C</span>
-              </button>
-              <button class="character-slot" type="button" disabled>
-                <span class="slot-number">04</span>
-                <span class="slot-avatar" aria-hidden="true">+</span>
-                <span class="slot-copy">
-                  <strong>캐릭터 선택</strong>
-                  <small>캐릭터 데이터 준비 중</small>
-                </span>
-                <span class="slot-key">D</span>
-              </button>
-            </div>
+            <form id="direct-hit-form" novalidate>
+              <fieldset>
+                <legend>공격 및 기초 피해</legend>
+                <div class="field-grid">
+                  <label class="field">
+                    <span>공격자 레벨</span>
+                    <input id="attacker-level" name="attackerLevel" type="number" min="1" step="1" value="90" required />
+                  </label>
+                  <label class="field">
+                    <span>스케일링 스탯</span>
+                    <select id="scaling-stat" name="scalingStat">
+                      <option value="attack" selected>공격력</option>
+                      <option value="defense">방어력</option>
+                      <option value="maxHealth">최대 HP</option>
+                      <option value="elementalMastery">원소 마스터리</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>스탯 값</span>
+                    <input id="stat-value" name="statValue" type="number" min="0" step="any" value="2000" required />
+                  </label>
+                  <label class="field percent-field">
+                    <span>공격 계수</span>
+                    <span class="input-with-unit">
+                      <input id="multiplier-percent" name="multiplierPercent" type="number" min="0" step="any" value="200" required />
+                      <span aria-hidden="true">%</span>
+                    </span>
+                  </label>
+                  <label class="field percent-field">
+                    <span>기초 피해 배율</span>
+                    <span class="input-with-unit">
+                      <input id="base-multiplier-percent" name="baseDamageMultiplierPercent" type="number" min="0" step="any" value="100" required />
+                      <span aria-hidden="true">%</span>
+                    </span>
+                  </label>
+                  <label class="field">
+                    <span>가산 기초 피해</span>
+                    <input id="additive-base-damage" name="additiveBaseDamage" type="number" min="0" step="any" value="0" required />
+                  </label>
+                </div>
+              </fieldset>
 
-            <div class="subsection-heading">
-              <div>
-                <p>Input 02</p>
-                <h3>적 설정</h3>
+              <fieldset>
+                <legend>피해 및 치명타</legend>
+                <div class="field-grid">
+                  <label class="field percent-field">
+                    <span>피해 보너스</span>
+                    <span class="input-with-unit">
+                      <input id="damage-bonus-percent" name="damageBonusPercent" type="number" step="any" value="50" required />
+                      <span aria-hidden="true">%</span>
+                    </span>
+                  </label>
+                  <label class="field percent-field">
+                    <span>대상 피해 감소</span>
+                    <span class="input-with-unit">
+                      <input id="target-reduction-percent" name="targetDamageReductionPercent" type="number" step="any" value="0" required />
+                      <span aria-hidden="true">%</span>
+                    </span>
+                  </label>
+                  <label class="field percent-field">
+                    <span>치명타 확률</span>
+                    <span class="input-with-unit">
+                      <input id="crit-rate-percent" name="critRatePercent" type="number" step="any" value="50" required />
+                      <span aria-hidden="true">%</span>
+                    </span>
+                  </label>
+                  <label class="field percent-field">
+                    <span>치명타 피해</span>
+                    <span class="input-with-unit">
+                      <input id="crit-damage-percent" name="critDamagePercent" type="number" min="0" step="any" value="100" required />
+                      <span aria-hidden="true">%</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>적 방어 및 내성</legend>
+                <div class="field-grid">
+                  <label class="field">
+                    <span>적 레벨</span>
+                    <input id="enemy-level" name="enemyLevel" type="number" min="1" step="1" value="90" required />
+                  </label>
+                  <label class="field percent-field">
+                    <span>방어력 감소</span>
+                    <span class="input-with-unit">
+                      <input id="defense-reduction-percent" name="defenseReductionPercent" type="number" min="0" step="any" value="0" required />
+                      <span aria-hidden="true">%</span>
+                    </span>
+                  </label>
+                  <label class="field percent-field">
+                    <span>방어력 무시</span>
+                    <span class="input-with-unit">
+                      <input id="defense-ignore-percent" name="defenseIgnorePercent" type="number" min="0" step="any" value="0" required />
+                      <span aria-hidden="true">%</span>
+                    </span>
+                  </label>
+                  <label class="field percent-field">
+                    <span>기본 내성</span>
+                    <span class="input-with-unit">
+                      <input id="base-resistance-percent" name="baseResistancePercent" type="number" step="any" value="10" required />
+                      <span aria-hidden="true">%</span>
+                    </span>
+                  </label>
+                  <label class="field percent-field">
+                    <span>내성 감소</span>
+                    <span class="input-with-unit">
+                      <input id="resistance-reduction-percent" name="resistanceReductionPercent" type="number" step="any" value="0" required />
+                      <span aria-hidden="true">%</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="form-message" id="form-message" role="alert" hidden></div>
+
+              <div class="form-actions">
+                <button class="primary-button" id="calculate-button" type="submit" disabled>
+                  <span aria-hidden="true">▶</span>
+                  <span id="calculate-button-label">엔진 준비 중</span>
+                </button>
+                <button class="secondary-button" id="reset-button" type="button">검증 예제 복원</button>
               </div>
-              <span>필수</span>
-            </div>
-
-            <button class="enemy-slot" type="button" disabled>
-              <span class="enemy-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M12 3 4 8v8l8 5 8-5V8l-8-5Zm0 0v18M4 8l8 5 8-5" />
-                </svg>
-              </span>
-              <span>
-                <strong>적 데이터 선택</strong>
-                <small>레벨 · 방어력 · 내성</small>
-              </span>
-            </button>
+            </form>
           </section>
 
-          <section class="panel rotation-panel" aria-labelledby="rotation-title">
+          <section class="panel result-panel" aria-labelledby="result-title" aria-busy="false">
             <div class="panel-heading">
               <div>
-                <p>Input 03</p>
-                <h2 id="rotation-title">로테이션</h2>
+                <p class="eyebrow">Rust Core output</p>
+                <h2 id="result-title" tabindex="-1">계산 결과</h2>
               </div>
-              <span class="count-badge">0 actions</span>
+              <span class="result-state" id="result-state" data-state="idle">대기</span>
             </div>
 
-            <div class="action-toolbar" aria-label="로테이션 액션 도구">
-              <button type="button" disabled><kbd>N</kbd><span>일반 공격</span></button>
-              <button type="button" disabled><kbd>C</kbd><span>강공격</span></button>
-              <button type="button" disabled><kbd>E</kbd><span>원소 스킬</span></button>
-              <button type="button" disabled><kbd>Q</kbd><span>원소 폭발</span></button>
-              <button type="button" disabled><kbd>S</kbd><span>교대</span></button>
-              <button type="button" disabled><kbd>W</kbd><span>대기</span></button>
+            <div class="damage-summary">
+              <p>1회 기대 피해</p>
+              <output id="final-damage" for="direct-hit-form" aria-live="polite" aria-atomic="true">—</output>
+              <span id="sample-check" class="sample-check">초기 예제 기준값 4,050</span>
             </div>
 
-            <div class="rotation-canvas">
-              <div class="canvas-axis" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span>
+            <div class="breakdown" aria-labelledby="breakdown-title">
+              <div class="section-heading">
+                <h3 id="breakdown-title">Formula breakdown</h3>
+                <span>각 단계의 실제 반환값</span>
               </div>
-              <div class="empty-state">
-                <span class="empty-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M5 5h4v4H5zM15 15h4v4h-4zM9 7h4a4 4 0 0 1 4 4v4M7 9v8h8" />
-                  </svg>
-                </span>
-                <strong>로테이션이 비어 있습니다</strong>
-                <p>파티를 구성한 뒤 행동을 순서대로 추가합니다.</p>
-                <small>사용자가 입력한 논리적 순서는 엔진이 변경하지 않습니다.</small>
-              </div>
+              <dl class="factor-list">
+                <div>
+                  <dt>스케일링 기초 피해 합</dt>
+                  <dd id="factor-base">—</dd>
+                </div>
+                <div>
+                  <dt>가산 기초 피해</dt>
+                  <dd id="factor-additive">—</dd>
+                </div>
+                <div>
+                  <dt>피해 배율</dt>
+                  <dd id="factor-damage">—</dd>
+                </div>
+                <div>
+                  <dt>기대 치명타 factor</dt>
+                  <dd id="factor-crit">—</dd>
+                </div>
+                <div>
+                  <dt>방어 factor</dt>
+                  <dd id="factor-defense">—</dd>
+                </div>
+                <div>
+                  <dt>유효 내성</dt>
+                  <dd id="effective-resistance">—</dd>
+                </div>
+                <div>
+                  <dt>내성 factor</dt>
+                  <dd id="factor-resistance">—</dd>
+                </div>
+                <div>
+                  <dt>내성 분기</dt>
+                  <dd id="resistance-branch">—</dd>
+                </div>
+              </dl>
             </div>
 
-            <div class="rotation-footer">
-              <span><i aria-hidden="true"></i> 구조화된 Action 데이터</span>
-              <span>Frame timing은 엔진에서 계산</span>
-            </div>
-          </section>
+            <section class="warning-box" aria-labelledby="warnings-title">
+              <div class="section-heading">
+                <h3 id="warnings-title">Warnings</h3>
+                <span id="warning-count">0</span>
+              </div>
+              <ul id="warning-list">
+                <li class="empty-warning">계산 후 Core 경고가 여기에 표시됩니다.</li>
+              </ul>
+            </section>
 
-          <section class="panel result-panel" aria-labelledby="result-title">
-            <div class="panel-heading">
-              <div>
-                <p>Output</p>
-                <h2 id="result-title">시뮬레이션 결과</h2>
+            <section class="method-card" id="method" aria-labelledby="method-title">
+              <div class="section-heading">
+                <h3 id="method-title">계산식과 출처</h3>
+                <span class="knowledge-tag" id="knowledge-status">KNOWN</span>
               </div>
-              <span class="result-state">대기</span>
-            </div>
-
-            <button class="run-button" type="button" disabled>
-              <span aria-hidden="true">&#9654;</span>
-              시뮬레이션 실행
-            </button>
-            <p class="run-help">필수 데이터와 전투 규칙 구현 후 활성화됩니다.</p>
-
-            <div class="dps-summary">
-              <p>Party DPS</p>
-              <div><strong>—</strong><span>DPS</span></div>
-              <small>실행된 결과가 없습니다</small>
-            </div>
-
-            <div class="contribution">
-              <div class="result-section-heading">
-                <h3>캐릭터별 기여도</h3>
-                <span>Damage share</span>
-              </div>
-              <div class="contribution-row">
-                <span>A</span><i></i><strong>—</strong>
-              </div>
-              <div class="contribution-row">
-                <span>B</span><i></i><strong>—</strong>
-              </div>
-              <div class="contribution-row">
-                <span>C</span><i></i><strong>—</strong>
-              </div>
-              <div class="contribution-row">
-                <span>D</span><i></i><strong>—</strong>
-              </div>
-            </div>
-
-            <div class="trace-placeholder">
-              <span aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M4 5h16v14H4zM7 9h4M7 13h10M7 16h7" />
-                </svg>
-              </span>
-              <div>
-                <strong>Timeline &amp; formula trace</strong>
-                <p>피해 결과의 이벤트와 공식 근거가 여기에 표시됩니다.</p>
-              </div>
-            </div>
+              <code>
+                (기초 피해 합 + 가산 기초 피해) × 피해 배율 × 기대 치명타 × DEF × RES
+              </code>
+              <p>
+                공식 근거:
+                <a
+                  id="source-link"
+                  href="https://library.keqingmains.com/combat-mechanics/damage/damage-formula"
+                  target="_blank"
+                  rel="noreferrer"
+                >KQM Damage Formula <span aria-hidden="true">↗</span></a>
+              </p>
+              <dl class="provenance-list">
+                <div><dt>공식 상태</dt><dd id="provenance-formula">KNOWN</dd></div>
+                <div><dt>입력 상태</dt><dd id="provenance-input">USER_INPUT</dd></div>
+                <div><dt>확인일</dt><dd id="provenance-date">2026-08-18</dd></div>
+                <div><dt>엔진</dt><dd id="engine-version">준비 중</dd></div>
+              </dl>
+            </section>
           </section>
         </div>
-
-        <footer class="status-bar">
-          <span><i class="status-dot" aria-hidden="true"></i> Core ready</span>
-          <span>Character data: not loaded</span>
-          <span>Combat rules: in development</span>
-          <a
-            href="https://github.com/kumoh2/jh-genshin-sim"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Source &#8599;
-          </a>
-        </footer>
       </main>
+
+      <footer class="footer">
+        <p>비반응 직접 타격 전용 · 모든 계산은 브라우저의 Rust WASM에서 실행됩니다.</p>
+        <a href="https://github.com/kumoh2/jh-genshin-sim" target="_blank" rel="noreferrer">Source code ↗</a>
+      </footer>
     </div>
   </body>
 </html>

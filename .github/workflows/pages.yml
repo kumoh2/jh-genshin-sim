@@ -23,6 +23,24 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --version 0.15.0 --locked
+
+      - name: Build browser WASM
+        working-directory: crates/simulation-wasm
+        run: >-
+          wasm-pack build
+          --target web
+          --release
+          --out-dir ../../site/pkg
+          --out-name simulation_wasm
+          -- --locked
+
       - name: Configure Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
 

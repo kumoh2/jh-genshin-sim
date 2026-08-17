@@ -1,9 +1,11 @@
 //! Deterministic, UI-independent foundations for the combat simulator.
 //!
-//! Phase 1 intentionally contains no guessed combat constants or formulas. It
-//! establishes the frame clock, typed identifiers, event queue, timeline, and
-//! structured rotation model that later combat-rule modules will use.
+//! Phase 1 establishes the frame clock, typed identifiers, event queue,
+//! timeline, and structured rotation model. The Phase 2 direct-hit module adds
+//! only source-backed, user-input expected-damage factors; it does not infer
+//! character data, reactions, or action timing.
 
+pub mod damage;
 pub mod engine;
 pub mod event;
 pub mod frame;
@@ -12,6 +14,12 @@ pub mod queue;
 pub mod rotation;
 pub mod timeline;
 
+pub use damage::{
+    calculate_direct_expected_damage, BaseDamageTerm, CritBreakdown, DefenseBreakdown,
+    DirectHitError, DirectHitInput, DirectHitResult, DirectHitWarning, FormulaBreakdown,
+    ResistanceBranch, ResistanceBreakdown, ResolvedBaseTerm, ScalingStat,
+    DIRECT_HIT_FORMULA_SOURCE_CHECKED_AT, DIRECT_HIT_FORMULA_SOURCE_URL,
+};
 pub use engine::{EngineError, EventEngine, RunSummary};
 pub use event::{DomainEvent, EntityRef, EventKind, EventPriority, EventReference};
 pub use frame::{Frame, FRAMES_PER_SECOND};

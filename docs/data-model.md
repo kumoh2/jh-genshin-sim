@@ -108,6 +108,27 @@ data before Phase 9.
 
 ## Static and dynamic stats
 
+The Phase 2 Direct Hit Lab intentionally starts after build aggregation. Its
+versioned transport input supplies one or more resolved scaling terms:
+
+```rust
+struct BaseDamageTerm {
+    scaling_stat: ScalingStat, // ATK, DEF, Max HP, or EM
+    stat_value: f64,
+    multiplier: f64,
+    base_damage_multiplier: f64,
+}
+```
+
+This lets the Core test single and mixed scaling without implying that a real
+character, talent, weapon, or artifact database has been loaded. Percentages
+are converted to ratios only at the WASM boundary. The Core returns resolved
+term contributions, crit/DEF/RES sub-breakdowns, a final one-hit expected
+damage value, and typed validation/clamping diagnostics.
+
+The future build compiler supplies the same resolved values from versioned
+data and `EffectiveStats`; it does not create a second damage formula.
+
 ```rust
 struct InitialCharacterState {
     build_id: BuildId,

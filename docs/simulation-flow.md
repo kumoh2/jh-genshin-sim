@@ -1,5 +1,23 @@
 # Simulation flow
 
+## Current Direct Hit Lab flow
+
+The deployed Phase 2 vertical slice is deliberately smaller than the future
+end-to-end run below:
+
+```mermaid
+flowchart LR
+    FORM[Editable user or synthetic inputs] --> DTO[Versioned WASM DTO]
+    DTO --> VALIDATE[Core validation]
+    VALIDATE --> CALC[Pure direct expected-hit formula]
+    CALC --> BREAKDOWN[Typed factors, warnings, and provenance]
+    BREAKDOWN --> UI[One-hit result; never DPS]
+```
+
+The adapter converts displayed percentages to ratios and maps DTOs. JavaScript
+does not calculate damage. No action timing, elemental application, reaction,
+real character data, duration, or DPS is inferred by this operation.
+
 ## End-to-end run
 
 ```mermaid

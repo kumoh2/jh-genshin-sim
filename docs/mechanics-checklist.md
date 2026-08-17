@@ -21,12 +21,12 @@ Source abbreviations:
 | Action startup/hitmark/recovery | KQM-F, per-character data | `ActionTiming` segments | Designed | real action timeline fixture |
 | Cancel points | KQM-F, per-character data | cancel table by next action | Designed / data `TODO_RESEARCH` | chain timing matrix |
 | Swap latency | KQM-F | configurable swap timing policy | `TODO_RESEARCH` / latency assumption required | nominal and latency-profile fixtures |
-| ATK/DEF/HP/EM scaling | KQM-D | list of base-damage terms | Designed for Phase 2 | hand-calculated units |
-| Damage bonus/reduction | KQM-D | typed modifier terms | Designed | placement and stacking tests |
-| Expected crit | KQM-D | `CritPolicy::ExpectedValue` | Designed | clamp/boundary/property tests |
+| ATK/DEF/HP/EM scaling | KQM-D | list of resolved base-damage terms | Phase 2 direct-hit operation implemented; build aggregation pending | hand-calculated single/mixed units |
+| Damage bonus/reduction | KQM-D | direct formula factor and breakdown | Phase 2 direct-hit operation implemented; modifier registry pending | placement and invalid-factor tests |
+| Expected crit | KQM-D | clamped expected-value factor | Phase 2 direct-hit operation implemented | clamp/boundary/property tests |
 | Discrete crit procs | per item/character | future Monte Carlo/proc expectation | `UNSUPPORTED` V1 baseline | seeded/distribution tests later |
-| Enemy defense | KQM-D | pure defense factor/breakdown | Designed | level/reduction/ignore matrix |
-| Enemy resistance | KQM-D | element map + piecewise factor | Designed | negative/75% boundary matrix |
+| Enemy defense | KQM-D | pure defense factor/breakdown | Phase 2 direct-hit operation implemented; preset data pending | level/reduction/ignore matrix |
+| Enemy resistance | KQM-D | pure piecewise factor/breakdown | Phase 2 direct-hit operation implemented; element map/presets pending | negative/75% boundary matrix |
 | ICD time/hit rules | KQM-I, GCS | `IcdRule` sequence/reset | Designed Phase 4 | standard time/third-hit tests |
 | ICD tag sharing | KQM-I, GCS | `(target, owner, IcdTagId)` state | Designed | shared/independent fixtures |
 | No ICD | KQM-I, GCS | bypass rule | Designed | repeated application test |
@@ -61,7 +61,7 @@ Source abbreviations:
 | Static build aggregation | KQM-D, game data | immutable `InitialStats` | Designed Phase 2/9 | contribution-by-source tests |
 | Five artifact validation | current game data required | `[ArtifactPiece; 5]` transport/domain validation | Structure designed; data `TODO_RESEARCH` | slot/main/substat matrix |
 | Weapon/artifact/constellation procs | per item | common modifiers + behavior hook | Phase 9 pending | focused sourced fixtures |
-| Damage/result breakdown | project requirement, GCS stats | typed collectors and formula trace | Designed | totals equal component sums |
+| Damage/result breakdown | project requirement, GCS stats | typed direct-hit formula breakdown; future run collectors | Phase 2 one-hit breakdown implemented | factor product and DTO equality tests |
 | IndexedDB persistence | Web platform | versioned application adapter | Phase 12 pending; outside Core | migration/reload/import tests |
 | V3 rotation/party search | project requirement | providers outside Core | Architecture verified; out of V1 | same API/input hash tests |
 | No-overlap N-party solver | weighted set packing model | separate solver over `PartyResult[]` | Architecture verified; out of V1 | greedy counterexample + exact solver fixtures |
