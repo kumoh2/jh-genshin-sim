@@ -405,7 +405,7 @@ fn error_from_core(error: DirectHitError) -> ErrorResponse {
     }
 }
 
-const fn transport_field_name(field: &'static str) -> &'static str {
+fn transport_field_name(field: &'static str) -> &'static str {
     match field {
         "attacker_level" => "attackerLevel",
         "enemy_level" => "enemyLevel",
