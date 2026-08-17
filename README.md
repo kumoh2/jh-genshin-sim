@@ -1,0 +1,60 @@
+# JH Genshin Sim
+
+원신 전투를 60 FPS 정수 프레임과 결정적 이벤트 순서로 재현하여, 사용자가
+직접 고른 4인 파티와 구조화된 로테이션의 파티 DPS를 계산하는 브라우저용
+시뮬레이터입니다.
+
+이 프로젝트의 우선순위는 다음과 같습니다.
+
+> Correctness -> Explainability -> Testability -> Performance
+
+## 현재 상태
+
+- Phase 0 조사와 아키텍처 초안 완료
+- Phase 1 순수 Rust 결정적 이벤트 엔진 구현 완료
+- Rust 1.81에서 포맷, 전체 타깃 체크, 단위·통합 테스트 통과
+- GitHub Actions에서 Clippy, 테스트, WASM 타깃 호환성을 재검증
+- 실제 피해 공식, ICD, 원소 게이지, 반응, 에너지는 후속 Phase에서 출처별
+  테스트와 함께 구현
+- React/WASM UI는 Core 검증 후 구현
+
+현재 코드는 완성된 DPS 계산기가 아닙니다. 구현되지 않은 메커니즘을 임의의
+값으로 대신하지 않습니다.
+
+## 목표 API
+
+```text
+simulate(team, builds, rotation, enemy, simulation_config)
+    -> SimulationResult
+```
+
+Core는 입력이 수동 UI, 향후 파티 탐색기, 로테이션 탐색기 중 어디에서
+생성됐는지 알지 못합니다.
+
+## 문서
+
+- [아키텍처](docs/architecture.md)
+- [1회 시뮬레이션 흐름](docs/simulation-flow.md)
+- [데이터 모델](docs/data-model.md)
+- [단계별 구현 계획](docs/implementation-plan.md)
+- [테스트 전략](docs/testing-strategy.md)
+- [전투 메커니즘 체크리스트](docs/mechanics-checklist.md)
+- [gcsim 구조 조사](docs/research/gcsim-architecture.md)
+- [KQM 전투 메커니즘 조사](docs/research/kqm-combat-mechanics.md)
+
+## 개발
+
+```bash
+cargo test --workspace
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+Rust Core는 브라우저 API를 사용하지 않으며 native 테스트와 향후 WASM 빌드가
+동일한 코드를 사용합니다.
+
+## 라이선스와 출처
+
+프로젝트 코드는 MIT License입니다. gcsim 코드를 복사하지 않고 동작 개념을
+독립적으로 설계했습니다. 조사 출처와 제3자 고지는 [NOTICE.md](NOTICE.md)와
+각 연구 문서에 기록합니다.
