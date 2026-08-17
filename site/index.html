@@ -5,171 +5,273 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="출처가 확인된 원신 전투 메커니즘을 프레임 단위로 구현 중인 오픈소스 파티 DPS 시뮬레이터 프로젝트입니다."
+      content="4인 파티와 구조화된 로테이션으로 원신 전투를 계산하기 위한 오픈소스 시뮬레이터 앱입니다."
     />
     <meta name="theme-color" content="#07111f" />
-    <title>JH Genshin Sim</title>
+    <title>파티 시뮬레이터 · JH Genshin Sim</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="page-shell">
-      <header class="site-header">
-        <a class="wordmark" href="./" aria-label="JH Genshin Sim 홈">
-          <span class="wordmark-mark" aria-hidden="true">JH</span>
-          <span>Genshin Sim</span>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="./" aria-label="JH Genshin Sim">
+          <span class="brand-mark" aria-hidden="true">JH</span>
+          <span class="brand-copy">
+            <strong>Genshin Sim</strong>
+            <small>Open source</small>
+          </span>
         </a>
-        <a
-          class="header-link"
-          href="https://github.com/kumoh2/jh-genshin-sim"
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub
-          <span aria-hidden="true">&#8599;</span>
-        </a>
-      </header>
 
-      <main>
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-copy">
-            <p class="eyebrow"><span></span> Open source · Phase 1</p>
-            <h1 id="hero-title">
-              파티 DPS를<br />
-              <strong>프레임 단위로.</strong>
-            </h1>
-            <p class="hero-description">
-              사용자가 고른 4인 파티와 구조화된 로테이션을 그대로 실행해,
-              피해 결과뿐 아니라 그 결과가 만들어진 과정까지 설명하는 브라우저용
-              전투 시뮬레이터를 만들고 있습니다.
-            </p>
-            <div class="hero-actions">
-              <a
-                class="button button-primary"
-                href="https://github.com/kumoh2/jh-genshin-sim"
-                target="_blank"
-                rel="noreferrer"
-              >
-                프로젝트 보기
-                <span aria-hidden="true">&#8594;</span>
-              </a>
-              <a class="button button-secondary" href="#progress">개발 현황</a>
-            </div>
-          </div>
+        <nav class="primary-nav" aria-label="앱 메뉴">
+          <a class="nav-item active" href="./" aria-current="page" aria-label="시뮬레이터">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+            </svg>
+            <span>시뮬레이터</span>
+          </a>
+          <span class="nav-item disabled" aria-disabled="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 5h14v14H5zM8 9h8M8 13h8M8 17h5" />
+            </svg>
+            <span>빌드 보관함</span>
+            <small>준비 중</small>
+          </span>
+          <span class="nav-item disabled" aria-disabled="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 7h14M7 3v4M17 3v4M7 11h4v4H7zM13 11h4v4h-4zM7 17h4v4H7z" />
+            </svg>
+            <span>게임 데이터</span>
+            <small>준비 중</small>
+          </span>
+        </nav>
 
-          <div class="engine-card" aria-label="시뮬레이션 엔진 설계 원칙">
-            <div class="engine-card-header">
-              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span>simulation-core</span>
-              <span class="engine-state">deterministic</span>
-            </div>
-            <div class="engine-flow">
-              <div class="flow-row">
-                <span class="flow-index">01</span>
-                <div>
-                  <strong>Structured rotation</strong>
-                  <p>사용자의 행동 순서를 보존합니다.</p>
-                </div>
-                <span class="flow-status">INPUT</span>
-              </div>
-              <div class="flow-line" aria-hidden="true"></div>
-              <div class="flow-row">
-                <span class="flow-index">02</span>
-                <div>
-                  <strong>Frame event queue</strong>
-                  <p>같은 입력은 같은 순서로 실행됩니다.</p>
-                </div>
-                <span class="flow-status">CORE</span>
-              </div>
-              <div class="flow-line" aria-hidden="true"></div>
-              <div class="flow-row">
-                <span class="flow-index">03</span>
-                <div>
-                  <strong>Explainable result</strong>
-                  <p>결과와 근거를 함께 추적합니다.</p>
-                </div>
-                <span class="flow-status">TRACE</span>
-              </div>
-            </div>
-            <div class="engine-card-footer">
-              <span>Rust core</span>
-              <span>WASM ready</span>
-              <span>60 FPS timeline</span>
-            </div>
-          </div>
-        </section>
-
-        <section class="principles" aria-label="프로젝트 원칙">
-          <article>
-            <span>01</span>
-            <h2>Correctness first</h2>
-            <p>확인하지 않은 메커니즘이나 수치를 임의로 채우지 않습니다.</p>
-          </article>
-          <article>
-            <span>02</span>
-            <h2>Trace everything</h2>
-            <p>피해 공식, 반응, 버프와 이벤트의 흐름을 결과에 남깁니다.</p>
-          </article>
-          <article>
-            <span>03</span>
-            <h2>One simulation core</h2>
-            <p>수동 입력과 미래 자동 탐색이 동일한 Rust 엔진을 사용합니다.</p>
-          </article>
-        </section>
-
-        <section class="progress" id="progress" aria-labelledby="progress-title">
-          <div class="section-heading">
+        <div class="sidebar-footer">
+          <div class="core-status">
+            <span class="status-dot" aria-hidden="true"></span>
             <div>
-              <p class="eyebrow"><span></span> Development status</p>
-              <h2 id="progress-title">정확성을 먼저 쌓고 있습니다.</h2>
+              <strong>simulation-core</strong>
+              <small>Phase 1 · deterministic</small>
             </div>
+          </div>
+          <a
+            class="repo-link"
+            href="https://github.com/kumoh2/jh-genshin-sim"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub repository
+            <span aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
+      </aside>
+
+      <main class="app-main">
+        <header class="app-header">
+          <div>
+            <p>Manual simulation</p>
+            <h1>파티 시뮬레이터</h1>
+          </div>
+          <div class="header-actions">
+            <span class="version-badge">Engine v0.1.0</span>
+            <button class="icon-button" type="button" aria-label="설정" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+                <path d="m19 13.7 1.4 1.1-2 3.5-1.7-.7a8 8 0 0 1-2.3 1.3l-.3 1.8h-4l-.3-1.8a8 8 0 0 1-2.3-1.3l-1.7.7-2-3.5 1.4-1.1a8.7 8.7 0 0 1 0-2.7L3.8 9.9l2-3.5 1.7.7a8 8 0 0 1 2.3-1.3L10.1 4h4l.3 1.8a8 8 0 0 1 2.3 1.3l1.7-.7 2 3.5L19 11a8.7 8.7 0 0 1 0 2.7Z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="phase-notice" aria-label="개발 상태 안내">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <div>
+            <strong>Phase 1 엔진 프리뷰</strong>
             <p>
-              현재 공개 페이지는 개발 프리뷰입니다. 실제 DPS 계산은 검증된 전투
-              규칙이 순차적으로 구현된 뒤 제공됩니다.
+              이벤트 엔진만 구현된 단계입니다. 전투 규칙과 데이터가 검증되기 전에는
+              시뮬레이션 결과를 표시하지 않습니다.
             </p>
           </div>
-
-          <ol class="roadmap">
-            <li class="roadmap-item complete">
-              <span class="roadmap-marker" aria-hidden="true"></span>
-              <div>
-                <p>Phase 0</p>
-                <h3>조사와 아키텍처</h3>
-                <span>완료</span>
-              </div>
-            </li>
-            <li class="roadmap-item complete">
-              <span class="roadmap-marker" aria-hidden="true"></span>
-              <div>
-                <p>Phase 1</p>
-                <h3>결정적 이벤트 엔진</h3>
-                <span>완료</span>
-              </div>
-            </li>
-            <li class="roadmap-item active">
-              <span class="roadmap-marker" aria-hidden="true"></span>
-              <div>
-                <p>Next</p>
-                <h3>스탯과 피해 파이프라인</h3>
-                <span>다음 단계</span>
-              </div>
-            </li>
-            <li class="roadmap-item">
-              <span class="roadmap-marker" aria-hidden="true"></span>
-              <div>
-                <p>V1</p>
-                <h3>수동 파티·로테이션 UI</h3>
-                <span>계획됨</span>
-              </div>
-            </li>
-          </ol>
+          <span class="notice-tag">NO ESTIMATED DPS</span>
         </section>
-      </main>
 
-      <footer>
-        <p>비공식 오픈소스 프로젝트이며 HoYoverse와 관련이 없습니다.</p>
-        <p>MIT License · <a href="https://github.com/kumoh2">kumoh2</a></p>
-      </footer>
+        <div class="workspace">
+          <section class="panel team-panel" aria-labelledby="team-title">
+            <div class="panel-heading">
+              <div>
+                <p>Input 01</p>
+                <h2 id="team-title">파티 구성</h2>
+              </div>
+              <span class="count-badge">0 / 4</span>
+            </div>
+
+            <div class="character-list">
+              <button class="character-slot" type="button" disabled>
+                <span class="slot-number">01</span>
+                <span class="slot-avatar" aria-hidden="true">+</span>
+                <span class="slot-copy">
+                  <strong>캐릭터 선택</strong>
+                  <small>캐릭터 데이터 준비 중</small>
+                </span>
+                <span class="slot-key">A</span>
+              </button>
+              <button class="character-slot" type="button" disabled>
+                <span class="slot-number">02</span>
+                <span class="slot-avatar" aria-hidden="true">+</span>
+                <span class="slot-copy">
+                  <strong>캐릭터 선택</strong>
+                  <small>캐릭터 데이터 준비 중</small>
+                </span>
+                <span class="slot-key">B</span>
+              </button>
+              <button class="character-slot" type="button" disabled>
+                <span class="slot-number">03</span>
+                <span class="slot-avatar" aria-hidden="true">+</span>
+                <span class="slot-copy">
+                  <strong>캐릭터 선택</strong>
+                  <small>캐릭터 데이터 준비 중</small>
+                </span>
+                <span class="slot-key">C</span>
+              </button>
+              <button class="character-slot" type="button" disabled>
+                <span class="slot-number">04</span>
+                <span class="slot-avatar" aria-hidden="true">+</span>
+                <span class="slot-copy">
+                  <strong>캐릭터 선택</strong>
+                  <small>캐릭터 데이터 준비 중</small>
+                </span>
+                <span class="slot-key">D</span>
+              </button>
+            </div>
+
+            <div class="subsection-heading">
+              <div>
+                <p>Input 02</p>
+                <h3>적 설정</h3>
+              </div>
+              <span>필수</span>
+            </div>
+
+            <button class="enemy-slot" type="button" disabled>
+              <span class="enemy-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3 4 8v8l8 5 8-5V8l-8-5Zm0 0v18M4 8l8 5 8-5" />
+                </svg>
+              </span>
+              <span>
+                <strong>적 데이터 선택</strong>
+                <small>레벨 · 방어력 · 내성</small>
+              </span>
+            </button>
+          </section>
+
+          <section class="panel rotation-panel" aria-labelledby="rotation-title">
+            <div class="panel-heading">
+              <div>
+                <p>Input 03</p>
+                <h2 id="rotation-title">로테이션</h2>
+              </div>
+              <span class="count-badge">0 actions</span>
+            </div>
+
+            <div class="action-toolbar" aria-label="로테이션 액션 도구">
+              <button type="button" disabled><kbd>N</kbd><span>일반 공격</span></button>
+              <button type="button" disabled><kbd>C</kbd><span>강공격</span></button>
+              <button type="button" disabled><kbd>E</kbd><span>원소 스킬</span></button>
+              <button type="button" disabled><kbd>Q</kbd><span>원소 폭발</span></button>
+              <button type="button" disabled><kbd>S</kbd><span>교대</span></button>
+              <button type="button" disabled><kbd>W</kbd><span>대기</span></button>
+            </div>
+
+            <div class="rotation-canvas">
+              <div class="canvas-axis" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M5 5h4v4H5zM15 15h4v4h-4zM9 7h4a4 4 0 0 1 4 4v4M7 9v8h8" />
+                  </svg>
+                </span>
+                <strong>로테이션이 비어 있습니다</strong>
+                <p>파티를 구성한 뒤 행동을 순서대로 추가합니다.</p>
+                <small>사용자가 입력한 논리적 순서는 엔진이 변경하지 않습니다.</small>
+              </div>
+            </div>
+
+            <div class="rotation-footer">
+              <span><i aria-hidden="true"></i> 구조화된 Action 데이터</span>
+              <span>Frame timing은 엔진에서 계산</span>
+            </div>
+          </section>
+
+          <section class="panel result-panel" aria-labelledby="result-title">
+            <div class="panel-heading">
+              <div>
+                <p>Output</p>
+                <h2 id="result-title">시뮬레이션 결과</h2>
+              </div>
+              <span class="result-state">대기</span>
+            </div>
+
+            <button class="run-button" type="button" disabled>
+              <span aria-hidden="true">&#9654;</span>
+              시뮬레이션 실행
+            </button>
+            <p class="run-help">필수 데이터와 전투 규칙 구현 후 활성화됩니다.</p>
+
+            <div class="dps-summary">
+              <p>Party DPS</p>
+              <div><strong>—</strong><span>DPS</span></div>
+              <small>실행된 결과가 없습니다</small>
+            </div>
+
+            <div class="contribution">
+              <div class="result-section-heading">
+                <h3>캐릭터별 기여도</h3>
+                <span>Damage share</span>
+              </div>
+              <div class="contribution-row">
+                <span>A</span><i></i><strong>—</strong>
+              </div>
+              <div class="contribution-row">
+                <span>B</span><i></i><strong>—</strong>
+              </div>
+              <div class="contribution-row">
+                <span>C</span><i></i><strong>—</strong>
+              </div>
+              <div class="contribution-row">
+                <span>D</span><i></i><strong>—</strong>
+              </div>
+            </div>
+
+            <div class="trace-placeholder">
+              <span aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 5h16v14H4zM7 9h4M7 13h10M7 16h7" />
+                </svg>
+              </span>
+              <div>
+                <strong>Timeline &amp; formula trace</strong>
+                <p>피해 결과의 이벤트와 공식 근거가 여기에 표시됩니다.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="status-bar">
+          <span><i class="status-dot" aria-hidden="true"></i> Core ready</span>
+          <span>Character data: not loaded</span>
+          <span>Combat rules: in development</span>
+          <a
+            href="https://github.com/kumoh2/jh-genshin-sim"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Source &#8599;
+          </a>
+        </footer>
+      </main>
     </div>
   </body>
 </html>
