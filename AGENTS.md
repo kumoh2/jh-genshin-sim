@@ -32,3 +32,10 @@ These rules apply to every change in this repository.
     remain outside `simulation-core` orchestration logic.
 13. Prioritize correctness, then explainability, testability, and performance.
     Optimize only after benchmarks identify a hot path.
+14. A compatibility or heuristic team score must never be presented as
+    simulated damage. DPS charts and rankings derive only from canonical
+    `SimulationResult` values, and every visible row must retain its input hash,
+    versions, warnings, and trace path.
+15. Commit and push validated milestone checkpoints when repository
+    authentication is available. Keep commits focused and do not accumulate
+    several phases into one opaque change or push known-failing checks.

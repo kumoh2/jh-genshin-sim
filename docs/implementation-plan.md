@@ -145,11 +145,15 @@ types for later work but must not return fabricated combat results.
 
 - **Goal:** provide functional team/build/artifact/rotation/enemy/result screens.
 - **Implementation:** React + TypeScript + Vite; action add/delete/reorder;
-  contribution/breakdown/timeline views; all calculations delegated to WASM.
-- **Tests:** component validation, end-to-end manual rotation, accessibility and
-  target-browser smoke matrix.
+  contribution/breakdown/timeline views; an SVG horizontal stacked DPS chart;
+  combat and DPS values supplied by WASM; application projections only sort,
+  compare, format, and lay out canonical results.
+- **Tests:** component validation, chart aggregation/sort/scale invariants,
+  end-to-end manual rotation, accessibility and target-browser smoke matrix.
 - **Acceptance:** exactly four characters and five artifacts each can be
-  configured and simulated; no damage formula exists in TypeScript.
+  configured and simulated; completion immediately shows party DPS, duration,
+  four source-character segments, and drill-down in the main result region; no
+  damage formula exists in TypeScript.
 - **Known limitations:** function-first styling and vertical-slice catalog.
 
 ## Phase 12 — IndexedDB persistence
@@ -171,7 +175,8 @@ types for later work but must not return fabricated combat results.
 - **Tests:** frames, hits, applications, reactions, energy, uptime, per-action/
   character damage, total/DPS across vertical-slice teams.
 - **Acceptance:** every variance has a classified cause, source, and decision;
-  no unexplained correction constants.
+  no unexplained correction constants; only version-compatible valid results
+  can enter the final comparison chart.
 - **Known limitations:** gcsim itself is a model and may differ from game
   behavior; controlled game evidence outranks either simulator.
 

@@ -14,6 +14,7 @@
 - Phase 1 순수 Rust 결정적 이벤트 엔진 구현 완료
 - Rust 1.81에서 포맷, 전체 타깃 체크, 단위·통합 테스트 통과
 - GitHub Actions에서 Clippy, 테스트, WASM 타깃 호환성을 재검증
+- Paimon+ 팀 선택 UX와 수평 누적 DPS 랭킹 차트 목표 문서화
 - 실제 피해 공식, ICD, 원소 게이지, 반응, 에너지는 후속 Phase에서 출처별
   테스트와 함께 구현
 - React/WASM UI는 Core 검증 후 구현
@@ -31,6 +32,10 @@ simulate(team, builds, rotation, enemy, simulation_config)
 Core는 입력이 수동 UI, 향후 파티 탐색기, 로테이션 탐색기 중 어디에서
 생성됐는지 알지 못합니다.
 
+최종 결과 화면은 캐릭터별 기여도를 누적한 수평 DPS 차트로 즉시 보여주며,
+각 막대에서 피해 기록·반응·에너지·버프·공식 Trace까지 내려갈 수 있게
+설계합니다.
+
 ## 문서
 
 - [아키텍처](docs/architecture.md)
@@ -38,9 +43,11 @@ Core는 입력이 수동 UI, 향후 파티 탐색기, 로테이션 탐색기 중
 - [데이터 모델](docs/data-model.md)
 - [단계별 구현 계획](docs/implementation-plan.md)
 - [테스트 전략](docs/testing-strategy.md)
+- [DPS 결과·랭킹 UI](docs/ui-dps-ranking.md)
 - [전투 메커니즘 체크리스트](docs/mechanics-checklist.md)
 - [gcsim 구조 조사](docs/research/gcsim-architecture.md)
 - [KQM 전투 메커니즘 조사](docs/research/kqm-combat-mechanics.md)
+- [Paimon+ 팀 빌더 조사](docs/research/paimon-plus-team-builder.md)
 
 ## 개발
 

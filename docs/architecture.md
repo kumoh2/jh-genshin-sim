@@ -201,6 +201,11 @@ Roster enumeration creates teams, asks a rotation provider for candidates, and
 stores `PartyResult`. Cheap estimation and full simulation can be separate
 evaluators, but final verification always uses the canonical Core.
 
+A cheap estimator may prune candidates, but its score is not DPS. Only a valid
+`SimulationResult` can enter a DPS axis or ranking. The application layer turns
+results into the read-only comparison projection described in
+[`ui-dps-ranking.md`](ui-dps-ranking.md).
+
 ### No-overlap N-party solver
 
 The solver consumes already evaluated `PartyResult[]`. It is a weighted set
@@ -261,6 +266,15 @@ V1 does not build the pool.
 - Parties hold four `BuildId` references. Editing a build updates all parties
   that reference it. Export/import resolves references through a versioned
   document.
+
+### ADR-006: simulated metrics are distinct from heuristic scores
+
+- Alternatives: expose a single generic party score, or treat compatibility
+  heuristics as estimated DPS.
+- Trade-off: separate types and labels add UI/API work but prevent misleading
+  rankings.
+- Chosen: `HeuristicCandidateScore` may exist only in search orchestration;
+  `DpsComparison` accepts canonical, version-compatible simulation results.
 
 ## V3 architecture self-review
 

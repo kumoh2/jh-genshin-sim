@@ -201,6 +201,7 @@ struct SimulationResult {
     input_hash: InputHash,
     duration_frames: Frame,
     total_damage: DamageAmount,
+    system_damage: DamageAmount,
     dps: f64,
     character_damage: Vec<CharacterDamage>,
     damage_by_action: Vec<ActionDamage>,
@@ -218,6 +219,19 @@ struct SimulationResult {
 
 Breakdowns use IDs and values; the UI resolves names. Per-hit debug damage also
 contains a `FormulaBreakdown` and provenance references.
+
+Damage ownership is explicit. Character-owned summons, off-field attacks, and
+reactions aggregate under their source character; genuinely unowned damage
+uses a `System` owner. This gives the comparison chart the invariant:
+
+```text
+sum(character_damage) + system_damage = total_damage
+```
+
+The application creates `DpsComparison` and `DpsComparisonRow` projections from
+one or more compatible `SimulationResult` values. Ranking, percentage-to-best,
+bar geometry, display colors, and number formatting are not Core state. See
+[`ui-dps-ranking.md`](ui-dps-ranking.md) for the contract and UI invariants.
 
 ## Persistence document
 

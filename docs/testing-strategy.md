@@ -20,6 +20,7 @@
 | Differential | Compare gcsim and JH | frame, hit, application, reaction, energy, damage |
 | Property | Validate safe mathematical invariants | expected crit/bonus monotonicity under fixed conditions |
 | Benchmark | Identify hot paths after correctness | events/s, allocations/run, search-batch throughput |
+| Result projection | Prove the chart is an honest view | segment sums, ranking, scale, version compatibility |
 
 ## Phase 1 exact tests
 
@@ -148,6 +149,16 @@ After WASM/UI phases, smoke and persistence tests cover:
 
 Core results are compared to native fixtures; browser tests validate adapters,
 not a separate TypeScript formula.
+
+The DPS comparison component additionally tests:
+
+- raw character/system damage sums to total before formatting;
+- every segment uses the row's common duration;
+- sorting and ties are deterministic;
+- the best valid result is 100% on a shared zero-based axis;
+- invalid, stale, or non-equivalent results are visibly separated;
+- segment drill-down resolves the correct source records;
+- layout remains readable with long localized rotation labels.
 
 ## Performance gates
 
