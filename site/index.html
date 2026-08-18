@@ -3,311 +3,379 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="출처가 기록된 Rust 피해 공식으로 비반응 단일 타격의 기대 피해를 계산하는 Direct Hit Lab입니다."
-    />
+    <meta name="description" content="출처가 고정된 Rust 전투 코어로 4인 파티의 지원 행동 로테이션을 계산하는 JH Genshin Sim입니다." />
     <meta name="theme-color" content="#07101c" />
-    <title>Direct Hit Lab · JH Genshin Sim</title>
+    <title>파티 로테이션 시뮬레이터 · JH Genshin Sim</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
     <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#calculator">계산기 입력으로 건너뛰기</a>
-
+    <a class="skip-link" href="#party-calculator">파티 계산기로 건너뛰기</a>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="./" aria-label="JH Genshin Sim Direct Hit Lab 홈">
+        <a class="brand" href="./" aria-label="JH Genshin Sim 홈">
           <span class="brand-mark" aria-hidden="true">JH</span>
-          <span class="brand-copy">
-            <strong>Direct Hit Lab</strong>
-            <small>JH Genshin Sim</small>
-          </span>
+          <span class="brand-copy"><strong>Character Sim</strong><small>JH Genshin Sim</small></span>
         </a>
-
         <nav class="topnav" aria-label="페이지 바로가기">
-          <a href="#calculator" aria-current="page">계산기</a>
-          <a href="#method">계산 근거</a>
-          <a
-            href="https://github.com/kumoh2/jh-genshin-sim"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub <span aria-hidden="true">↗</span>
-          </a>
+          <a href="#party-calculator" aria-current="page">파티 계산</a>
+          <a href="#party-evidence">결과 근거</a>
+          <a href="#direct-hit-lab">고급 계산기</a>
+          <a href="https://github.com/kumoh2/jh-genshin-sim" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </nav>
-
         <div class="engine-state" id="engine-state" data-state="loading" role="status" aria-live="polite">
-          <span class="state-dot" aria-hidden="true"></span>
-          <span id="engine-state-text">Rust WASM 불러오는 중</span>
+          <span class="state-dot" aria-hidden="true"></span><span id="engine-state-text">Rust WASM 불러오는 중</span>
         </div>
       </header>
 
       <main>
         <section class="hero" aria-labelledby="page-title">
           <div>
-            <p class="eyebrow">Phase 2 · source-backed vertical slice</p>
-            <h1 id="page-title">단일 타격 기대 피해 계산기</h1>
-            <p class="hero-copy">
-              비반응 직접 타격 하나를 Rust Core에서 계산하고, 최종값을 만든 모든 공식을
-              factor별로 보여줍니다.
-            </p>
+            <p class="eyebrow">Four-member party · deterministic Rust simulation</p>
+            <h1 id="page-title">4인 파티 지원 행동 로테이션</h1>
+            <p class="hero-copy">네 슬롯의 순서를 그대로 보존해 각 캐릭터의 지원 행동을 한 번씩 실행합니다. 총 기대 피해와 기대 DPS는 브라우저 안의 canonical Rust 결과에서만 가져옵니다.</p>
           </div>
-          <div class="scope-card" aria-label="지원 범위">
-            <strong>현재 지원 범위</strong>
-            <span>Expected crit</span>
-            <span>DEF · RES</span>
-            <span>Formula breakdown</span>
+          <div class="scope-card" aria-label="현재 구현 범위">
+            <strong>현재 구현 범위</strong><span>4인 · 중복 금지</span><span>7개 행동 슬라이스</span><span>교대 순서 보존</span>
           </div>
         </section>
 
-        <aside class="sample-notice" aria-label="합성 검증 예제 안내">
+        <aside class="sample-notice" aria-label="지원 범위 안내">
           <span class="notice-mark" aria-hidden="true">i</span>
           <div>
-            <strong>합성 검증 예제가 입력되어 있습니다.</strong>
-            <p>
-              실제 게임 개체나 장비를 재현하지 않는 사용자 입력값입니다. 초기값의 검증
-              결과는 정확히 <b>4,050</b>이어야 합니다.
-            </p>
+            <strong>지원 행동 슬라이스만 계산하는 PARTIAL 구현입니다.</strong>
+            <p>입력값은 장비를 자동 해석한 값이 아닌 <b>resolved in-combat stats · ASSUMPTION 샘플</b>입니다. 단일 정지 대상에 계획된 타격이 모두 맞고 교대 추가 지연은 0프레임이라고 가정합니다. 반응, 파티 버프, 원소 부착·ICD, 에너지, 무기·성유물 해석은 아직 포함되지 않습니다.</p>
           </div>
-          <span class="notice-tag">SYNTHETIC FIXTURE</span>
+          <span class="notice-tag">PARTIAL COVERAGE</span>
         </aside>
 
-        <div class="lab-grid">
-          <section class="panel input-panel" id="calculator" aria-labelledby="input-title">
+        <div class="party-layout">
+          <section class="panel party-input-panel" id="party-calculator" aria-labelledby="party-input-title">
             <div class="panel-heading">
-              <div>
-                <p class="eyebrow">Input</p>
-                <h2 id="input-title">타격 조건</h2>
-              </div>
-              <span class="schema-badge">schema v1</span>
+              <div><p class="eyebrow">Rotation input</p><h2 id="party-input-title">파티 슬롯과 해결된 전투 스탯</h2></div>
+              <span class="schema-badge">4 slots · schema v1</span>
             </div>
+            <p class="panel-intro">슬롯 1부터 4까지가 실제 행동·교대 순서입니다. 캐릭터는 중복할 수 없습니다. 총 공격력·최대 HP·피해 보너스·치명타는 각 지원 행동의 타격 시점에 이미 해결된 값이며, 베넷 Q를 포함한 동적 버프는 자동 적용하지 않습니다. 적용 피해 보너스에는 원소·스킬/폭발·기타 해당 타격에 적용되는 보너스를 합산해 입력합니다.</p>
+            <ul class="supported-roster" aria-label="현재 지원 행동 슬라이스">
+              <li>피슬 C0 E</li><li>베넷 C0 Q</li><li>향릉 C0 Q</li><li>설탕 C0 E</li><li>행추 C0 E</li><li>나히다 C0 E 짧은 터치</li><li>종려 C0 Q</li>
+            </ul>
+            <form id="party-form" novalidate>
+              <div class="party-slot-list">
+                <fieldset class="party-slot" data-slot-index="0">
+                  <legend>슬롯 1 · 시작 캐릭터</legend>
+                  <div class="slot-heading">
+                    <label class="field"><span>캐릭터</span><select id="party-slot-1-character" name="slot1Character" required></select></label>
+                    <div class="supported-action"><span>지원 행동</span><strong id="party-slot-1-action">—</strong></div>
+                  </div>
+                  <div class="slot-stat-grid">
+                    <label class="field"><span>레벨</span><input id="party-slot-1-attacker-level" type="number" min="1" step="1" value="90" required /></label>
+                    <label class="field"><span>운명의 자리</span><input id="party-slot-1-constellation" type="number" value="0" readonly /></label>
+                    <label class="field"><span>특성 레벨</span><input id="party-slot-1-talent-level" type="number" min="1" max="10" step="1" value="10" required /></label>
+                    <label class="field"><span>총 공격력</span><input id="party-slot-1-total-attack" type="number" min="0" step="any" value="2000" required /></label>
+                    <label class="field"><span>최대 HP</span><input id="party-slot-1-max-health" type="number" min="0" step="any" value="20000" required /></label>
+                    <label class="field"><span>적용 피해 보너스 %</span><input id="party-slot-1-damage-bonus" type="number" step="any" value="46.6" required /></label>
+                    <label class="field"><span>치명타 확률 %</span><input id="party-slot-1-crit-rate" type="number" step="any" value="70" required /></label>
+                    <label class="field"><span>치명타 피해 %</span><input id="party-slot-1-crit-damage" type="number" min="0" step="any" value="140" required /></label>
+                  </div>
+                </fieldset>
 
-            <form id="direct-hit-form" novalidate>
-              <fieldset>
-                <legend>공격 및 기초 피해</legend>
+                <fieldset class="party-slot" data-slot-index="1">
+                  <legend>슬롯 2</legend>
+                  <div class="slot-heading">
+                    <label class="field"><span>캐릭터</span><select id="party-slot-2-character" name="slot2Character" required></select></label>
+                    <div class="supported-action"><span>지원 행동</span><strong id="party-slot-2-action">—</strong></div>
+                  </div>
+                  <div class="slot-stat-grid">
+                    <label class="field"><span>레벨</span><input id="party-slot-2-attacker-level" type="number" min="1" step="1" value="90" required /></label>
+                    <label class="field"><span>운명의 자리</span><input id="party-slot-2-constellation" type="number" value="0" readonly /></label>
+                    <label class="field"><span>특성 레벨</span><input id="party-slot-2-talent-level" type="number" min="1" max="10" step="1" value="10" required /></label>
+                    <label class="field"><span>총 공격력</span><input id="party-slot-2-total-attack" type="number" min="0" step="any" value="1800" required /></label>
+                    <label class="field"><span>최대 HP</span><input id="party-slot-2-max-health" type="number" min="0" step="any" value="30000" required /></label>
+                    <label class="field"><span>적용 피해 보너스 %</span><input id="party-slot-2-damage-bonus" type="number" step="any" value="46.6" required /></label>
+                    <label class="field"><span>치명타 확률 %</span><input id="party-slot-2-crit-rate" type="number" step="any" value="70" required /></label>
+                    <label class="field"><span>치명타 피해 %</span><input id="party-slot-2-crit-damage" type="number" min="0" step="any" value="140" required /></label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="party-slot" data-slot-index="2">
+                  <legend>슬롯 3</legend>
+                  <div class="slot-heading">
+                    <label class="field"><span>캐릭터</span><select id="party-slot-3-character" name="slot3Character" required></select></label>
+                    <div class="supported-action"><span>지원 행동</span><strong id="party-slot-3-action">—</strong></div>
+                  </div>
+                  <div class="slot-stat-grid">
+                    <label class="field"><span>레벨</span><input id="party-slot-3-attacker-level" type="number" min="1" step="1" value="90" required /></label>
+                    <label class="field"><span>운명의 자리</span><input id="party-slot-3-constellation" type="number" value="0" readonly /></label>
+                    <label class="field"><span>특성 레벨</span><input id="party-slot-3-talent-level" type="number" min="1" max="10" step="1" value="10" required /></label>
+                    <label class="field"><span>총 공격력</span><input id="party-slot-3-total-attack" type="number" min="0" step="any" value="2000" required /></label>
+                    <label class="field"><span>최대 HP</span><input id="party-slot-3-max-health" type="number" min="0" step="any" value="20000" required /></label>
+                    <label class="field"><span>적용 피해 보너스 %</span><input id="party-slot-3-damage-bonus" type="number" step="any" value="46.6" required /></label>
+                    <label class="field"><span>치명타 확률 %</span><input id="party-slot-3-crit-rate" type="number" step="any" value="70" required /></label>
+                    <label class="field"><span>치명타 피해 %</span><input id="party-slot-3-crit-damage" type="number" min="0" step="any" value="140" required /></label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="party-slot" data-slot-index="3">
+                  <legend>슬롯 4</legend>
+                  <div class="slot-heading">
+                    <label class="field"><span>캐릭터</span><select id="party-slot-4-character" name="slot4Character" required></select></label>
+                    <div class="supported-action"><span>지원 행동</span><strong id="party-slot-4-action">—</strong></div>
+                  </div>
+                  <div class="slot-stat-grid">
+                    <label class="field"><span>레벨</span><input id="party-slot-4-attacker-level" type="number" min="1" step="1" value="90" required /></label>
+                    <label class="field"><span>운명의 자리</span><input id="party-slot-4-constellation" type="number" value="0" readonly /></label>
+                    <label class="field"><span>특성 레벨</span><input id="party-slot-4-talent-level" type="number" min="1" max="10" step="1" value="10" required /></label>
+                    <label class="field"><span>총 공격력</span><input id="party-slot-4-total-attack" type="number" min="0" step="any" value="1600" required /></label>
+                    <label class="field"><span>최대 HP</span><input id="party-slot-4-max-health" type="number" min="0" step="any" value="18000" required /></label>
+                    <label class="field"><span>적용 피해 보너스 %</span><input id="party-slot-4-damage-bonus" type="number" step="any" value="46.6" required /></label>
+                    <label class="field"><span>치명타 확률 %</span><input id="party-slot-4-crit-rate" type="number" step="any" value="70" required /></label>
+                    <label class="field"><span>치명타 피해 %</span><input id="party-slot-4-crit-damage" type="number" min="0" step="any" value="140" required /></label>
+                  </div>
+                </fieldset>
+              </div>
+
+              <fieldset class="scenario-fieldset">
+                <legend>측정 구간과 대상</legend>
                 <div class="field-grid">
-                  <label class="field">
-                    <span>공격자 레벨</span>
-                    <input id="attacker-level" name="attackerLevel" type="number" min="1" step="1" value="90" required />
-                  </label>
-                  <label class="field">
-                    <span>스케일링 스탯</span>
-                    <select id="scaling-stat" name="scalingStat">
-                      <option value="attack" selected>공격력</option>
-                      <option value="defense">방어력</option>
-                      <option value="maxHealth">최대 HP</option>
-                      <option value="elementalMastery">원소 마스터리</option>
-                    </select>
-                  </label>
-                  <label class="field">
-                    <span>스탯 값</span>
-                    <input id="stat-value" name="statValue" type="number" min="0" step="any" value="2000" required />
-                  </label>
-                  <label class="field percent-field">
-                    <span>공격 계수</span>
-                    <span class="input-with-unit">
-                      <input id="multiplier-percent" name="multiplierPercent" type="number" min="0" step="any" value="200" required />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                  </label>
-                  <label class="field percent-field">
-                    <span>기초 피해 배율</span>
-                    <span class="input-with-unit">
-                      <input id="base-multiplier-percent" name="baseDamageMultiplierPercent" type="number" min="0" step="any" value="100" required />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                  </label>
-                  <label class="field">
-                    <span>가산 기초 피해</span>
-                    <input id="additive-base-damage" name="additiveBaseDamage" type="number" min="0" step="any" value="0" required />
-                  </label>
+                  <label class="field"><span>측정 종료 프레임</span><input id="party-measurement-end-frame" type="number" min="1" step="1" value="1200" required /><small>60 fps 기준 · 기본 20초</small></label>
+                  <label class="field"><span>적 레벨</span><input id="party-target-enemy-level" type="number" min="1" step="1" value="100" required /></label>
+                  <label class="field"><span>대상 피해 감소 %</span><input id="party-target-reduction" type="number" step="any" value="0" required /></label>
+                  <label class="field"><span>방어력 감소 %</span><input id="party-target-defense-reduction" type="number" min="0" step="any" value="0" required /></label>
+                  <label class="field"><span>방어력 무시 %</span><input id="party-target-defense-ignore" type="number" min="0" step="any" value="0" required /></label>
                 </div>
               </fieldset>
 
-              <fieldset>
-                <legend>피해 및 치명타</legend>
-                <div class="field-grid">
-                  <label class="field percent-field">
-                    <span>피해 보너스</span>
-                    <span class="input-with-unit">
-                      <input id="damage-bonus-percent" name="damageBonusPercent" type="number" step="any" value="50" required />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                  </label>
-                  <label class="field percent-field">
-                    <span>대상 피해 감소</span>
-                    <span class="input-with-unit">
-                      <input id="target-reduction-percent" name="targetDamageReductionPercent" type="number" step="any" value="0" required />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                  </label>
-                  <label class="field percent-field">
-                    <span>치명타 확률</span>
-                    <span class="input-with-unit">
-                      <input id="crit-rate-percent" name="critRatePercent" type="number" step="any" value="50" required />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                  </label>
-                  <label class="field percent-field">
-                    <span>치명타 피해</span>
-                    <span class="input-with-unit">
-                      <input id="crit-damage-percent" name="critDamagePercent" type="number" min="0" step="any" value="100" required />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                  </label>
+              <details class="resistance-editor">
+                <summary>원소별 기본 내성과 내성 감소 편집</summary>
+                <div class="resistance-grid">
+                  <fieldset class="resistance-pair"><legend>물리</legend><label>기본 %<input id="party-resistance-physical-base" type="number" value="10" step="any" required /></label><label>감소 %<input id="party-resistance-physical-reduction" type="number" value="0" step="any" required /></label></fieldset>
+                  <fieldset class="resistance-pair"><legend>불</legend><label>기본 %<input id="party-resistance-pyro-base" type="number" value="10" step="any" required /></label><label>감소 %<input id="party-resistance-pyro-reduction" type="number" value="0" step="any" required /></label></fieldset>
+                  <fieldset class="resistance-pair"><legend>물</legend><label>기본 %<input id="party-resistance-hydro-base" type="number" value="10" step="any" required /></label><label>감소 %<input id="party-resistance-hydro-reduction" type="number" value="0" step="any" required /></label></fieldset>
+                  <fieldset class="resistance-pair"><legend>번개</legend><label>기본 %<input id="party-resistance-electro-base" type="number" value="10" step="any" required /></label><label>감소 %<input id="party-resistance-electro-reduction" type="number" value="0" step="any" required /></label></fieldset>
+                  <fieldset class="resistance-pair"><legend>얼음</legend><label>기본 %<input id="party-resistance-cryo-base" type="number" value="10" step="any" required /></label><label>감소 %<input id="party-resistance-cryo-reduction" type="number" value="0" step="any" required /></label></fieldset>
+                  <fieldset class="resistance-pair"><legend>바람</legend><label>기본 %<input id="party-resistance-anemo-base" type="number" value="10" step="any" required /></label><label>감소 %<input id="party-resistance-anemo-reduction" type="number" value="0" step="any" required /></label></fieldset>
+                  <fieldset class="resistance-pair"><legend>바위</legend><label>기본 %<input id="party-resistance-geo-base" type="number" value="10" step="any" required /></label><label>감소 %<input id="party-resistance-geo-reduction" type="number" value="0" step="any" required /></label></fieldset>
+                  <fieldset class="resistance-pair"><legend>풀</legend><label>기본 %<input id="party-resistance-dendro-base" type="number" value="10" step="any" required /></label><label>감소 %<input id="party-resistance-dendro-reduction" type="number" value="0" step="any" required /></label></fieldset>
                 </div>
-              </fieldset>
-
-              <fieldset>
-                <legend>적 방어 및 내성</legend>
-                <div class="field-grid">
-                  <label class="field">
-                    <span>적 레벨</span>
-                    <input id="enemy-level" name="enemyLevel" type="number" min="1" step="1" value="90" required />
-                  </label>
-                  <label class="field percent-field">
-                    <span>방어력 감소</span>
-                    <span class="input-with-unit">
-                      <input id="defense-reduction-percent" name="defenseReductionPercent" type="number" min="0" step="any" value="0" required />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                  </label>
-                  <label class="field percent-field">
-                    <span>방어력 무시</span>
-                    <span class="input-with-unit">
-                      <input id="defense-ignore-percent" name="defenseIgnorePercent" type="number" min="0" step="any" value="0" required />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                  </label>
-                  <label class="field percent-field">
-                    <span>기본 내성</span>
-                    <span class="input-with-unit">
-                      <input id="base-resistance-percent" name="baseResistancePercent" type="number" step="any" value="10" required />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                  </label>
-                  <label class="field percent-field">
-                    <span>내성 감소</span>
-                    <span class="input-with-unit">
-                      <input id="resistance-reduction-percent" name="resistanceReductionPercent" type="number" step="any" value="0" required />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                  </label>
-                </div>
-              </fieldset>
-
-              <div class="form-message" id="form-message" role="alert" hidden></div>
-
+              </details>
+              <div class="form-message" id="party-form-message" role="alert" hidden></div>
               <div class="form-actions">
-                <button class="primary-button" id="calculate-button" type="submit" disabled>
-                  <span aria-hidden="true">▶</span>
-                  <span id="calculate-button-label">엔진 준비 중</span>
-                </button>
-                <button class="secondary-button" id="reset-button" type="button">검증 예제 복원</button>
+                <button class="primary-button" id="party-calculate-button" type="submit" disabled><span aria-hidden="true">▶</span><span id="party-calculate-button-label">엔진 준비 중</span></button>
+                <button class="secondary-button" id="party-reset-button" type="button">파티 샘플 복원</button>
               </div>
             </form>
           </section>
 
-          <section class="panel result-panel" aria-labelledby="result-title" aria-busy="false">
+          <section class="panel party-result-panel" aria-labelledby="party-result-title" aria-busy="false">
             <div class="panel-heading">
-              <div>
-                <p class="eyebrow">Rust Core output</p>
-                <h2 id="result-title" tabindex="-1">계산 결과</h2>
-              </div>
-              <span class="result-state" id="result-state" data-state="idle">대기</span>
+              <div><p class="eyebrow">Canonical party result</p><h2 id="party-result-title" tabindex="-1">파티 로테이션 결과</h2></div>
+              <span class="result-state" id="party-result-state" data-state="idle">대기</span>
             </div>
-
-            <div class="damage-summary">
-              <p>1회 기대 피해</p>
-              <output id="final-damage" for="direct-hit-form" aria-live="polite" aria-atomic="true">—</output>
-              <span id="sample-check" class="sample-check">초기 예제 기준값 4,050</span>
+            <div class="result-dashboard" id="party-live-result" aria-live="polite" aria-atomic="true">
+              <div class="summary-card primary-metric"><span>파티 기대 DPS</span><output id="party-dps" for="party-form">—</output></div>
+              <div class="summary-card"><span>시간</span><output id="party-duration" for="party-form">—</output></div>
+              <div class="summary-card"><span>총 기대 피해</span><output id="party-total-damage" for="party-form">—</output></div>
+              <div class="summary-card"><span>최대 기대 1타</span><output id="party-max-hit" for="party-form">—</output></div>
             </div>
-
-            <div class="breakdown" aria-labelledby="breakdown-title">
-              <div class="section-heading">
-                <h3 id="breakdown-title">Formula breakdown</h3>
-                <span>각 단계의 실제 반환값</span>
-              </div>
-              <dl class="factor-list">
-                <div>
-                  <dt>스케일링 기초 피해 합</dt>
-                  <dd id="factor-base">—</dd>
-                </div>
-                <div>
-                  <dt>가산 기초 피해</dt>
-                  <dd id="factor-additive">—</dd>
-                </div>
-                <div>
-                  <dt>피해 배율</dt>
-                  <dd id="factor-damage">—</dd>
-                </div>
-                <div>
-                  <dt>기대 치명타 factor</dt>
-                  <dd id="factor-crit">—</dd>
-                </div>
-                <div>
-                  <dt>방어 factor</dt>
-                  <dd id="factor-defense">—</dd>
-                </div>
-                <div>
-                  <dt>유효 내성</dt>
-                  <dd id="effective-resistance">—</dd>
-                </div>
-                <div>
-                  <dt>내성 factor</dt>
-                  <dd id="factor-resistance">—</dd>
-                </div>
-                <div>
-                  <dt>내성 분기</dt>
-                  <dd id="resistance-branch">—</dd>
-                </div>
-              </dl>
+            <div class="party-result-grid">
+              <section class="result-block"><div class="section-heading"><h3>캐릭터 기여도</h3><span>소유자 기준</span></div><div id="party-character-contributions" class="contribution-list"><p class="empty-state">계산을 기다리는 중입니다.</p></div></section>
+              <section class="result-block"><div class="section-heading"><h3>피해원 분포</h3><span>Core 집계</span></div><div id="party-damage-sources" class="damage-source-list"><p class="empty-state">계산을 기다리는 중입니다.</p></div></section>
             </div>
-
-            <section class="warning-box" aria-labelledby="warnings-title">
-              <div class="section-heading">
-                <h3 id="warnings-title">Warnings</h3>
-                <span id="warning-count">0</span>
-              </div>
-              <ul id="warning-list">
-                <li class="empty-warning">계산 후 Core 경고가 여기에 표시됩니다.</li>
-              </ul>
+            <section class="timeline-block" aria-labelledby="party-hit-title">
+              <div class="section-heading"><h3 id="party-hit-title">소유자 포함 피해 타임라인</h3><span id="party-hit-count">0 hits</span></div>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="파티 피해 타임라인 표"><table><thead><tr><th scope="col">#</th><th scope="col">시간</th><th scope="col">소유자</th><th scope="col">피해원</th><th scope="col">원소</th><th scope="col">기대 피해</th></tr></thead><tbody id="party-hit-timeline"><tr><td colspan="6" class="empty-cell">계산을 기다리는 중입니다.</td></tr></tbody></table></div>
             </section>
+            <section class="timeline-block" aria-labelledby="party-rotation-title">
+              <div class="section-heading"><h3 id="party-rotation-title">로테이션 실행 기록</h3><span id="party-rotation-count">0 records</span></div>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="로테이션 실행 기록 표"><table><thead><tr><th scope="col">#</th><th scope="col">프레임</th><th scope="col">슬롯</th><th scope="col">행동</th><th scope="col">상태</th></tr></thead><tbody id="party-rotation-records"><tr><td colspan="5" class="empty-cell">계산을 기다리는 중입니다.</td></tr></tbody></table></div>
+            </section>
+            <section class="warning-box"><div class="section-heading"><h3>Warnings</h3><span id="party-warning-count">0</span></div><ul id="party-warning-list"><li class="empty-warning">계산 후 Core 경고가 표시됩니다.</li></ul></section>
+          </section>
+        </div>
 
-            <section class="method-card" id="method" aria-labelledby="method-title">
-              <div class="section-heading">
-                <h3 id="method-title">계산식과 출처</h3>
-                <span class="knowledge-tag" id="knowledge-status">KNOWN</span>
+        <section class="evidence-grid" id="party-evidence" aria-labelledby="party-evidence-title">
+          <div class="panel evidence-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Coverage & provenance</p><h2 id="party-evidence-title">파티 결과의 범위와 재현 정보</h2></div><span class="knowledge-tag" id="party-coverage-status">PARTIAL</span></div>
+            <div class="coverage-columns"><div><h3>구현됨</h3><ul class="coverage-list implemented" id="party-implemented-list"><li>Rust 응답을 기다리는 중</li></ul></div><div><h3>미지원</h3><ul class="coverage-list unsupported" id="party-unsupported-list"><li>reactions · buffs · ICD · energy · gear resolution</li></ul></div></div>
+            <dl class="party-meta-list">
+              <div><dt>입력 해시</dt><dd id="party-input-hash">—</dd></div><div><dt>시나리오</dt><dd id="party-scenario">—</dd></div><div><dt>게임 버전</dt><dd id="party-game-version">—</dd></div><div><dt>데이터 버전</dt><dd id="party-data-version">—</dd></div><div><dt>엔진 버전</dt><dd id="party-engine-version">—</dd></div>
+            </dl>
+            <div class="ordering-card"><h3>동일 프레임 순서 규칙</h3><pre id="party-ordering">Rust 응답을 기다리는 중</pre></div>
+            <div class="source-footprint"><div><span>데이터 상태</span><strong id="party-provenance-status">ASSUMPTION</strong></div><div><span>확인일</span><strong id="party-provenance-date">—</strong></div><p id="party-provenance-note">출처 정보를 불러오는 중입니다.</p><ul id="party-source-list"></ul></div>
+          </div>
+          <aside class="panel benchmark-card" aria-labelledby="party-benchmark-title">
+            <div class="benchmark-flags"><span>EXTERNAL_BENCHMARK</span><span>NOT_COMPARABLE</span></div><p class="eyebrow">Recent public reference · 2026-05-11</p><h2 id="party-benchmark-title">Flins · Fischl · Aino · Sucrose</h2><strong class="benchmark-value">90.2K DPS</strong><dl><div><dt>방식</dt><dd>TTK · 단일 대상</dd></div><div><dt>평균 시간</dt><dd>81.1초</dd></div><div><dt>출처</dt><dd>Simpact / gcsim Database</dd></div></dl><p>외부 결과는 다른 파티·장비·반응·로테이션 조건입니다. 현재 지원 행동 슬라이스와 <b>비교하거나 보정값으로 사용하지 않습니다.</b></p><a href="https://simpact.app/database" target="_blank" rel="noreferrer">외부 데이터베이스 확인 <span aria-hidden="true">↗</span></a>
+          </aside>
+        </section>
+
+        <details class="advanced-lab standalone-lab" id="fischl-lab">
+          <summary><span><small>Advanced character slice</small><strong>피슬 C0 오즈 단독 시뮬레이션</strong></span><span>11타 · 기존 계산 도구</span></summary>
+          <div class="standalone-content">
+        <div class="character-grid">
+          <section class="panel input-panel" id="fischl-calculator" aria-labelledby="fischl-input-title">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Character input</p><h2 id="fischl-input-title">피슬 · 밤을 순찰하는 그림자</h2></div>
+              <span class="schema-badge">C0 · schema v1</span>
+            </div>
+            <div class="character-identity">
+              <span class="character-glyph" aria-hidden="true">⚡</span>
+              <div><strong>피슬</strong><span>4★ 활 · 번개 · 운명의 자리 0</span></div>
+              <span class="status-chip">SUPPORTED</span>
+            </div>
+
+            <form id="fischl-form" novalidate>
+              <fieldset>
+                <legend>캐릭터와 특성</legend>
+                <div class="field-grid">
+                  <label class="field"><span>공격자 레벨</span><input id="fischl-attacker-level" name="attackerLevel" type="number" min="1" step="1" value="90" required /></label>
+                  <label class="field"><span>운명의 자리</span><input id="fischl-constellation" name="constellation" type="number" value="0" readonly aria-describedby="constellation-note" /><small id="constellation-note">현재 C0만 지원</small></label>
+                  <label class="field"><span>원소 스킬 특성 레벨</span><input id="fischl-skill-talent-level" name="skillTalentLevel" type="number" min="1" max="10" step="1" value="10" required /></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>해석된 스탯 <span class="legend-tag">ASSUMPTION SAMPLE</span></legend>
+                <div class="field-grid">
+                  <label class="field"><span>총 공격력</span><input id="fischl-total-attack" name="totalAttack" type="number" min="0" step="any" value="2000" required /></label>
+                  <label class="field percent-field"><span>적용 피해 보너스 합계 (%)</span><span class="input-with-unit"><input id="fischl-applicable-damage-bonus" name="applicableDamageBonusPercent" type="number" step="any" value="46.6" required aria-describedby="fischl-damage-bonus-note" /><span aria-hidden="true">%</span></span><small id="fischl-damage-bonus-note">번개·원소 스킬·기타 이 타격에 적용되는 보너스를 합산한 해결값</small></label>
+                  <label class="field percent-field"><span>대상 피해 감소</span><span class="input-with-unit"><input id="fischl-target-reduction" name="targetDamageReductionPercent" type="number" step="any" value="0" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>치명타 확률</span><span class="input-with-unit"><input id="fischl-crit-rate" name="critRatePercent" type="number" step="any" value="70" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>치명타 피해</span><span class="input-with-unit"><input id="fischl-crit-damage" name="critDamagePercent" type="number" min="0" step="any" value="140" required /><span aria-hidden="true">%</span></span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>적 방어와 번개 내성</legend>
+                <div class="field-grid">
+                  <label class="field"><span>적 레벨</span><input id="fischl-enemy-level" name="enemyLevel" type="number" min="1" step="1" value="100" required /></label>
+                  <label class="field percent-field"><span>방어력 감소</span><span class="input-with-unit"><input id="fischl-defense-reduction" name="defenseReductionPercent" type="number" min="0" step="any" value="0" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>방어력 무시</span><span class="input-with-unit"><input id="fischl-defense-ignore" name="defenseIgnorePercent" type="number" min="0" step="any" value="0" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>번개 내성</span><span class="input-with-unit"><input id="fischl-electro-resistance" name="electroResistancePercent" type="number" step="any" value="10" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>내성 감소</span><span class="input-with-unit"><input id="fischl-resistance-reduction" name="resistanceReductionPercent" type="number" step="any" value="0" required /><span aria-hidden="true">%</span></span></label>
+                </div>
+              </fieldset>
+              <div class="form-message" id="fischl-form-message" role="alert" hidden></div>
+              <div class="form-actions">
+                <button class="primary-button" id="fischl-calculate-button" type="submit" disabled><span aria-hidden="true">▶</span><span id="fischl-calculate-button-label">엔진 준비 중</span></button>
+                <button class="secondary-button" id="fischl-reset-button" type="button">샘플 스탯 복원</button>
               </div>
-              <code>
-                (기초 피해 합 + 가산 기초 피해) × 피해 배율 × 기대 치명타 × DEF × RES
-              </code>
-              <p>
-                공식 근거:
-                <a
-                  id="source-link"
-                  href="https://library.keqingmains.com/combat-mechanics/damage/damage-formula"
-                  target="_blank"
-                  rel="noreferrer"
-                >KQM Damage Formula <span aria-hidden="true">↗</span></a>
-              </p>
-              <dl class="provenance-list">
-                <div><dt>공식 상태</dt><dd id="provenance-formula">KNOWN</dd></div>
-                <div><dt>입력 상태</dt><dd id="provenance-input">USER_INPUT</dd></div>
-                <div><dt>확인일</dt><dd id="provenance-date">2026-08-18</dd></div>
-                <div><dt>엔진</dt><dd id="engine-version">준비 중</dd></div>
-              </dl>
+            </form>
+          </section>
+
+          <section class="panel character-result-panel" aria-labelledby="fischl-result-title" aria-busy="false">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Canonical SimulationResult</p><h2 id="fischl-result-title" tabindex="-1">오즈 필드 결과</h2></div>
+              <span class="result-state" id="fischl-result-state" data-state="idle">대기</span>
+            </div>
+            <div class="result-dashboard" id="fischl-live-result" aria-live="polite" aria-atomic="true">
+              <div class="summary-card primary-metric"><span>기대 DPS</span><output id="fischl-dps" for="fischl-form">—</output></div>
+              <div class="summary-card"><span>시간</span><output id="fischl-duration" for="fischl-form">—</output></div>
+              <div class="summary-card"><span>총 기대 피해</span><output id="fischl-total-damage" for="fischl-form">—</output></div>
+              <div class="summary-card"><span>최대 기대 1타</span><output id="fischl-max-hit" for="fischl-form">—</output></div>
+            </div>
+            <div class="result-columns">
+              <section class="result-block" aria-labelledby="damage-source-title">
+                <div class="section-heading"><h3 id="damage-source-title">피해원 분포</h3><span>Core 집계</span></div>
+                <div class="damage-source-list" id="fischl-damage-sources"><p class="empty-state">계산 후 피해원별 합계가 표시됩니다.</p></div>
+              </section>
+              <section class="result-block compact-block" aria-labelledby="result-meta-title">
+                <div class="section-heading"><h3 id="result-meta-title">결과 식별자</h3><span>재현성</span></div>
+                <dl class="meta-list">
+                  <div><dt>입력 해시</dt><dd id="fischl-input-hash">—</dd></div>
+                  <div><dt>게임 버전</dt><dd id="fischl-game-version">—</dd></div>
+                  <div><dt>데이터 버전</dt><dd id="fischl-data-version">—</dd></div>
+                  <div><dt>시나리오</dt><dd id="fischl-scenario">—</dd></div>
+                </dl>
+              </section>
+            </div>
+            <section class="timeline-block" aria-labelledby="timeline-title">
+              <div class="section-heading"><h3 id="timeline-title">11타 피해 타임라인</h3><span id="fischl-hit-count">0 hits</span></div>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="오즈 피해 타임라인 표">
+                <table><thead><tr><th scope="col">#</th><th scope="col">시간</th><th scope="col">피해원</th><th scope="col">계수</th><th scope="col">기대 피해</th></tr></thead>
+                  <tbody id="fischl-hit-timeline"><tr><td colspan="5" class="empty-cell">계산을 기다리는 중입니다.</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="warning-box" aria-labelledby="fischl-warnings-title">
+              <div class="section-heading"><h3 id="fischl-warnings-title">Warnings</h3><span id="fischl-warning-count">0</span></div>
+              <ul id="fischl-warning-list"><li class="empty-warning">계산 후 Core 경고가 여기에 표시됩니다.</li></ul>
             </section>
           </section>
         </div>
-      </main>
 
-      <footer class="footer">
-        <p>비반응 직접 타격 전용 · 모든 계산은 브라우저의 Rust WASM에서 실행됩니다.</p>
-        <a href="https://github.com/kumoh2/jh-genshin-sim" target="_blank" rel="noreferrer">Source code ↗</a>
-      </footer>
+        <section class="evidence-grid" id="result-evidence" aria-labelledby="evidence-title">
+          <div class="panel evidence-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Coverage & provenance</p><h2 id="evidence-title">이 결과가 포함하는 것</h2></div>
+              <span class="knowledge-tag" id="fischl-coverage-status">PARTIAL</span>
+            </div>
+            <div class="coverage-columns">
+              <div><h3>구현됨</h3><ul class="coverage-list implemented" id="fischl-implemented-list"><li>Rust 응답을 기다리는 중</li></ul></div>
+              <div><h3>미지원</h3><ul class="coverage-list unsupported" id="fischl-unsupported-list"><li>Rust 응답을 기다리는 중</li></ul></div>
+            </div>
+            <div class="source-footprint">
+              <div><span>데이터 상태</span><strong id="fischl-provenance-status">ASSUMPTION</strong></div>
+              <div><span>확인일</span><strong id="fischl-provenance-date">—</strong></div>
+              <p id="fischl-provenance-note">출처 정보를 불러오는 중입니다.</p>
+              <ul id="fischl-source-list"></ul>
+            </div>
+          </div>
+          <aside class="panel benchmark-card" aria-labelledby="benchmark-title">
+            <div class="benchmark-flags"><span>EXTERNAL_BENCHMARK</span><span>NOT_COMPARABLE</span></div>
+            <p class="eyebrow">Recent public reference · 2026-05-11</p>
+            <h2 id="benchmark-title">Flins · Fischl · Aino · Sucrose</h2>
+            <strong class="benchmark-value">90.2K DPS</strong>
+            <dl><div><dt>방식</dt><dd>TTK · 단일 대상</dd></div><div><dt>평균 시간</dt><dd>81.1초</dd></div><div><dt>출처</dt><dd>Simpact / gcsim Database</dd></div></dl>
+            <p>위 수치는 4인 파티·반응·장비·로테이션을 포함한 외부 구성 결과입니다. 현재의 피슬 C0 단독 오즈 부분 구현과 조건이 달라 <b>비교하거나 보정값으로 사용하지 않습니다.</b></p>
+            <a href="https://simpact.app/database" target="_blank" rel="noreferrer">외부 데이터베이스 확인 <span aria-hidden="true">↗</span></a>
+          </aside>
+        </section>
+          </div>
+        </details>
+
+        <details class="advanced-lab" id="direct-hit-lab">
+          <summary><span><small>Advanced tool</small><strong>비반응 단일 타격 계산기</strong></span><span>직접 계수 입력 · Rust Core</span></summary>
+          <div class="advanced-content">
+            <section class="panel input-panel" id="calculator" aria-labelledby="input-title">
+              <div class="panel-heading"><div><p class="eyebrow">Direct hit input</p><h2 id="input-title">타격 조건</h2></div><span class="schema-badge">schema v1</span></div>
+              <form id="direct-hit-form" novalidate>
+                <fieldset><legend>공격 및 기초 피해</legend><div class="field-grid">
+                  <label class="field"><span>공격자 레벨</span><input id="attacker-level" name="attackerLevel" type="number" min="1" step="1" value="90" required /></label>
+                  <label class="field"><span>스케일링 스탯</span><select id="scaling-stat" name="scalingStat"><option value="attack" selected>공격력</option><option value="defense">방어력</option><option value="maxHealth">최대 HP</option><option value="elementalMastery">원소 마스터리</option></select></label>
+                  <label class="field"><span>스탯 값</span><input id="stat-value" name="statValue" type="number" min="0" step="any" value="2000" required /></label>
+                  <label class="field percent-field"><span>공격 계수</span><span class="input-with-unit"><input id="multiplier-percent" name="multiplierPercent" type="number" min="0" step="any" value="200" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>기초 피해 배율</span><span class="input-with-unit"><input id="base-multiplier-percent" name="baseDamageMultiplierPercent" type="number" min="0" step="any" value="100" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field"><span>가산 기초 피해</span><input id="additive-base-damage" name="additiveBaseDamage" type="number" min="0" step="any" value="0" required /></label>
+                </div></fieldset>
+                <fieldset><legend>피해 및 치명타</legend><div class="field-grid">
+                  <label class="field percent-field"><span>피해 보너스</span><span class="input-with-unit"><input id="damage-bonus-percent" name="damageBonusPercent" type="number" step="any" value="50" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>대상 피해 감소</span><span class="input-with-unit"><input id="target-reduction-percent" name="targetDamageReductionPercent" type="number" step="any" value="0" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>치명타 확률</span><span class="input-with-unit"><input id="crit-rate-percent" name="critRatePercent" type="number" step="any" value="50" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>치명타 피해</span><span class="input-with-unit"><input id="crit-damage-percent" name="critDamagePercent" type="number" min="0" step="any" value="100" required /><span aria-hidden="true">%</span></span></label>
+                </div></fieldset>
+                <fieldset><legend>적 방어 및 내성</legend><div class="field-grid">
+                  <label class="field"><span>적 레벨</span><input id="enemy-level" name="enemyLevel" type="number" min="1" step="1" value="90" required /></label>
+                  <label class="field percent-field"><span>방어력 감소</span><span class="input-with-unit"><input id="defense-reduction-percent" name="defenseReductionPercent" type="number" min="0" step="any" value="0" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>방어력 무시</span><span class="input-with-unit"><input id="defense-ignore-percent" name="defenseIgnorePercent" type="number" min="0" step="any" value="0" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>기본 내성</span><span class="input-with-unit"><input id="base-resistance-percent" name="baseResistancePercent" type="number" step="any" value="10" required /><span aria-hidden="true">%</span></span></label>
+                  <label class="field percent-field"><span>내성 감소</span><span class="input-with-unit"><input id="resistance-reduction-percent" name="resistanceReductionPercent" type="number" step="any" value="0" required /><span aria-hidden="true">%</span></span></label>
+                </div></fieldset>
+                <div class="form-message" id="form-message" role="alert" hidden></div>
+                <div class="form-actions"><button class="primary-button" id="calculate-button" type="submit" disabled><span aria-hidden="true">▶</span><span id="calculate-button-label">엔진 준비 중</span></button><button class="secondary-button" id="reset-button" type="button">검증 예제 복원</button></div>
+              </form>
+            </section>
+            <section class="panel result-panel" aria-labelledby="result-title" aria-busy="false">
+              <div class="panel-heading"><div><p class="eyebrow">Rust Core output</p><h2 id="result-title" tabindex="-1">단일 타격 결과</h2></div><span class="result-state" id="result-state" data-state="idle">대기</span></div>
+              <div class="damage-summary"><p>1회 기대 피해</p><output id="final-damage" for="direct-hit-form" aria-live="polite" aria-atomic="true">—</output><span id="sample-check" class="sample-check">초기 예제 기준값 4,050</span></div>
+              <div class="breakdown" aria-labelledby="breakdown-title"><div class="section-heading"><h3 id="breakdown-title">Formula breakdown</h3><span>각 단계의 실제 반환값</span></div><dl class="factor-list">
+                <div><dt>스케일링 기초 피해 합</dt><dd id="factor-base">—</dd></div><div><dt>가산 기초 피해</dt><dd id="factor-additive">—</dd></div><div><dt>피해 배율</dt><dd id="factor-damage">—</dd></div><div><dt>기대 치명타 factor</dt><dd id="factor-crit">—</dd></div><div><dt>방어 factor</dt><dd id="factor-defense">—</dd></div><div><dt>유효 내성</dt><dd id="effective-resistance">—</dd></div><div><dt>내성 factor</dt><dd id="factor-resistance">—</dd></div><div><dt>내성 분기</dt><dd id="resistance-branch">—</dd></div>
+              </dl></div>
+              <section class="warning-box" aria-labelledby="warnings-title"><div class="section-heading"><h3 id="warnings-title">Warnings</h3><span id="warning-count">0</span></div><ul id="warning-list"><li class="empty-warning">계산 후 Core 경고가 여기에 표시됩니다.</li></ul></section>
+              <section class="method-card" id="method" aria-labelledby="method-title"><div class="section-heading"><h3 id="method-title">계산식과 출처</h3><span class="knowledge-tag" id="knowledge-status">KNOWN</span></div><code>(기초 피해 합 + 가산 기초 피해) × 피해 배율 × 기대 치명타 × DEF × RES</code><p>공식 근거: <a id="source-link" href="https://library.keqingmains.com/combat-mechanics/damage/damage-formula" target="_blank" rel="noreferrer">KQM Damage Formula <span aria-hidden="true">↗</span></a></p><dl class="provenance-list"><div><dt>공식 상태</dt><dd id="provenance-formula">KNOWN</dd></div><div><dt>입력 상태</dt><dd id="provenance-input">USER_INPUT</dd></div><div><dt>확인일</dt><dd id="provenance-date">2026-08-18</dd></div><div><dt>엔진</dt><dd id="engine-version">준비 중</dd></div></dl></section>
+            </section>
+          </div>
+        </details>
+      </main>
+      <footer class="footer"><p>부분 구현 · 모든 계산은 브라우저의 Rust WASM에서 실행됩니다.</p><a href="https://github.com/kumoh2/jh-genshin-sim" target="_blank" rel="noreferrer">Source code ↗</a></footer>
     </div>
   </body>
 </html>

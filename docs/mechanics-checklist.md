@@ -18,7 +18,7 @@ Source abbreviations:
 | Integer frame time | KQM-F, GCS | `Frame(u32)` | Phase 1 implemented | arithmetic and boundary unit tests |
 | Deterministic event order | GCS task/core; game order per case | `(frame, priority, EventId)` | Phase 1 implemented; semantic priorities `TODO_RESEARCH` | same-frame/sequence golden tests |
 | Structured rotation | project requirement | `Rotation -> Vec<Action>` | Phase 1 implemented | order round-trip and execution tests |
-| Action startup/hitmark/recovery | KQM-F, per-character data | `ActionTiming` segments | Designed | real action timeline fixture |
+| Action startup/hitmark/recovery | KQM-F, per-character data | sourced events in the typed timeline | Seven direct-damage actions compiled; Fischl interval/travel, Xiangling collision cadence, and other documented edges retain `ASSUMPTION`; general execution pending | per-action frame/hit-count fixtures |
 | Cancel points | KQM-F, per-character data | cancel table by next action | Designed / data `TODO_RESEARCH` | chain timing matrix |
 | Swap latency | KQM-F | configurable swap timing policy | `TODO_RESEARCH` / latency assumption required | nominal and latency-profile fixtures |
 | ATK/DEF/HP/EM scaling | KQM-D | list of resolved base-damage terms | Phase 2 direct-hit operation implemented; build aggregation pending | hand-calculated single/mixed units |
@@ -47,7 +47,7 @@ Source abbreviations:
 | Stellar-Conduct | GCS `v2.44.2` | extensible special reaction rule | `TODO_RESEARCH` | current-version differential fixture |
 | Buff/debuff duration | KQM-S, per effect | modifier start/expiry | Designed Phase 6 | exact boundary/uptime tests |
 | Stacks and refresh | per effect | explicit `RefreshRule` | Designed | rule matrix |
-| Snapshot/dynamic/direct | KQM-S, GCS | stat and reaction policies | Designed | cast/tick buff-change fixtures |
+| Snapshot/dynamic/direct | KQM-S, GCS | stat and reaction policies | Seven static resolved-stat action slices implemented; dynamic modifiers and party buffs pending | per-action snapshots plus future cast/tick buff-change fixtures |
 | Attack speed | GCS frame helper, per-action evidence | affected `FrameSpan` policy | Structure designed; formula `TODO_RESEARCH` | cap/rounding/segment tests |
 | Hitlag | KQM-F, GCS | `HitlagEffect` + timer policy | Structure designed Phase 8 | extension matrix |
 | Enemy poise impact on hitlag | KQM-F | enemy poise config | `TODO_RESEARCH` per hit/enemy | broken/unbroken fixtures |
@@ -61,7 +61,7 @@ Source abbreviations:
 | Static build aggregation | KQM-D, game data | immutable `InitialStats` | Designed Phase 2/9 | contribution-by-source tests |
 | Five artifact validation | current game data required | `[ArtifactPiece; 5]` transport/domain validation | Structure designed; data `TODO_RESEARCH` | slot/main/substat matrix |
 | Weapon/artifact/constellation procs | per item | common modifiers + behavior hook | Phase 9 pending | focused sourced fixtures |
-| Damage/result breakdown | project requirement, GCS stats | typed direct-hit formula breakdown; future run collectors | Phase 2 one-hit breakdown implemented | factor product and DTO equality tests |
+| Damage/result breakdown | project requirement, GCS stats | canonical `SimulationResult`, hit formulas, owned damage/source aggregates, typed trace | Direct hit, Fischl C0 E/Oz, and four-member direct-damage party slices implemented | factor product, party/character/source invariants, DTO equality |
 | IndexedDB persistence | Web platform | versioned application adapter | Phase 12 pending; outside Core | migration/reload/import tests |
 | V3 rotation/party search | project requirement | providers outside Core | Architecture verified; out of V1 | same API/input hash tests |
 | No-overlap N-party solver | weighted set packing model | separate solver over `PartyResult[]` | Architecture verified; out of V1 | greedy counterexample + exact solver fixtures |

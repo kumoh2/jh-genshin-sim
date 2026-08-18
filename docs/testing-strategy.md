@@ -47,6 +47,33 @@
 
 ## Combat unit-test catalog
 
+The Fischl C0 E/Oz vertical slice additionally fixes:
+
+- skill talent 10 summon/Oz multipliers and C0 talent reachability;
+- spawn, summon hit, ten projectile-hit frames, expiry, and final duration;
+- a hand fixture with total `9030.96`, max hit `1038.96`, and 623-frame DPS;
+- damage-source sums/shares and damage-record-to-timeline linkage;
+- identical result/trace/input-hash output and hash change on effective input;
+- explicit constellation/talent errors and duplicate-warning removal;
+- native Core-to-WASM response equality, schema errors, source labels,
+  version stamps, coverage, and provenance status.
+
+The canonical party slice additionally fixes:
+
+- exactly four unique members and valid active/swap ownership;
+- preservation of user action order and explicit wait frames;
+- rejection of a repeated character action until cooldown/action recovery is
+  modeled, including after waits and swap-back;
+- shared-frame deterministic ordering by frame, priority, and event ID;
+- sourced hit frames and talent multipliers for all seven supported actions;
+- Fischl/Bennett/Xingqiu/Sucrose default-party character and source sums;
+- Xiangling's explicitly assumed stationary-target Pyronado cadence;
+- Zhongli's A4 level gate and Max HP additive term;
+- explicit stationary-target/all-hits-land and zero-added-swap-latency
+  assumptions;
+- party total, character shares, source shares, owned-hit trace, input hash,
+  version stamps, warnings, provenance, and Core-to-WASM DTO equality.
+
 Required focused tests as phases land:
 
 - base/stat scaling and expected crit;
@@ -151,8 +178,12 @@ distribution-level behavior. It may not affect expected-mode results.
 
 ## Browser validation
 
-The current Direct Hit Lab smoke test covers WASM initialization, the `4050`
-fixture, live form editing, factor rendering, and absence of a DPS claim.
+The current party screen smoke test covers WASM initialization, four unique
+members, supported action selection, shared target editing, the canonical
+rotation, contribution/source/owned-hit views, and input hash/version/coverage/
+provenance/ordering rendering. It also keeps external `NOT_COMPARABLE`
+benchmarks separate. The retained Fischl and Direct Hit labs cover the 11-hit
+and `4050` fixtures.
 After the full WASM/UI phases, smoke and persistence tests additionally cover:
 
 - Windows Chrome/Edge;

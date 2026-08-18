@@ -16,6 +16,11 @@ pub enum EngineError {
         current: Frame,
         requested_end: Frame,
     },
+    RetrogradeSameFramePriority {
+        frame: Frame,
+        processed_priority: EventPriority,
+        requested_priority: EventPriority,
+    },
     EventIdExhausted,
 }
 
@@ -32,6 +37,16 @@ impl fmt::Display for EngineError {
             } => write!(
                 formatter,
                 "cannot run backwards to {requested_end}; current frame is {current}"
+            ),
+            Self::RetrogradeSameFramePriority {
+                frame,
+                processed_priority,
+                requested_priority,
+            } => write!(
+                formatter,
+                "cannot schedule priority {} at {frame}; priority {} has already been processed on that frame",
+                requested_priority.value(),
+                processed_priority.value()
             ),
             Self::EventIdExhausted => formatter.write_str("event identifier space exhausted"),
         }
@@ -63,6 +78,7 @@ pub struct RunSummary {
 #[derive(Debug)]
 pub struct EventEngine {
     current_frame: Frame,
+    last_processed: Option<(Frame, EventPriority)>,
     queue: EventQueue,
     timeline: Timeline,
 }
@@ -72,6 +88,7 @@ impl EventEngine {
     pub fn new(trace_mode: TraceMode) -> Self {
         Self {
             current_frame: Frame::ZERO,
+            last_processed: None,
             queue: EventQueue::default(),
             timeline: Timeline::new(trace_mode),
         }
@@ -108,6 +125,15 @@ impl EventEngine {
                 current: self.current_frame,
                 requested: frame,
             });
+        }
+        if let Some((processed_frame, processed_priority)) = self.last_processed {
+            if frame == processed_frame && priority < processed_priority {
+                return Err(EngineError::RetrogradeSameFramePriority {
+                    frame,
+                    processed_priority,
+                    requested_priority: priority,
+                });
+            }
         }
 
         self.queue
@@ -147,6 +173,7 @@ impl EventEngine {
                 .pop()
                 .expect("peek returned an event immediately before pop");
             self.current_frame = scheduled.frame();
+            self.last_processed = Some((scheduled.frame(), scheduled.priority()));
             self.timeline.record(scheduled);
             handler(self, scheduled)?;
             processed_events += 1;
@@ -240,6 +267,112 @@ mod tests {
             engine.timeline().entries()[1].reference,
             EventReference::Marker(2)
         );
+    }
+
+    #[test]
+    fn handler_rejects_retrograde_same_frame_priority() {
+        let mut engine = EventEngine::new(TraceMode::Events);
+        engine
+            .schedule(
+                Frame::new(5),
+                EventPriority::new(10),
+                DomainEvent::marker(1),
+            )
+            .unwrap();
+
+        let error = engine
+            .run_until(Frame::new(5), |engine, scheduled| {
+                engine.schedule(
+                    scheduled.frame(),
+                    EventPriority::new(9),
+                    DomainEvent::marker(2),
+                )?;
+                Ok(())
+            })
+            .unwrap_err();
+
+        assert_eq!(
+            error,
+            EngineError::RetrogradeSameFramePriority {
+                frame: Frame::new(5),
+                processed_priority: EventPriority::new(10),
+                requested_priority: EventPriority::new(9),
+            }
+        );
+        assert_eq!(engine.timeline().len(), 1);
+        assert!(!engine.has_pending_events());
+    }
+
+    #[test]
+    fn post_run_rejects_retrograde_same_frame_priority() {
+        let mut engine = EventEngine::new(TraceMode::Events);
+        engine
+            .schedule(
+                Frame::new(5),
+                EventPriority::new(10),
+                DomainEvent::marker(1),
+            )
+            .unwrap();
+        engine.run_until(Frame::new(5), |_, _| Ok(())).unwrap();
+
+        assert_eq!(
+            engine
+                .schedule(Frame::new(5), EventPriority::new(9), DomainEvent::marker(2),)
+                .unwrap_err(),
+            EngineError::RetrogradeSameFramePriority {
+                frame: Frame::new(5),
+                processed_priority: EventPriority::new(10),
+                requested_priority: EventPriority::new(9),
+            }
+        );
+    }
+
+    #[test]
+    fn same_frame_equal_and_higher_priorities_remain_allowed() {
+        let mut engine = EventEngine::new(TraceMode::Events);
+        engine
+            .schedule(
+                Frame::new(5),
+                EventPriority::new(10),
+                DomainEvent::marker(1),
+            )
+            .unwrap();
+        engine.run_until(Frame::new(5), |_, _| Ok(())).unwrap();
+
+        engine
+            .schedule(
+                Frame::new(5),
+                EventPriority::new(10),
+                DomainEvent::marker(2),
+            )
+            .unwrap();
+        engine
+            .schedule(
+                Frame::new(5),
+                EventPriority::new(11),
+                DomainEvent::marker(3),
+            )
+            .unwrap();
+        engine.run_until(Frame::new(5), |_, _| Ok(())).unwrap();
+
+        let markers = engine
+            .timeline()
+            .entries()
+            .iter()
+            .map(|entry| entry.reference)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            markers,
+            [
+                EventReference::Marker(1),
+                EventReference::Marker(2),
+                EventReference::Marker(3),
+            ]
+        );
+        assert!(engine.timeline().entries().windows(2).all(|pair| {
+            (pair[0].frame, pair[0].priority, pair[0].event_id)
+                <= (pair[1].frame, pair[1].priority, pair[1].event_id)
+        }));
     }
 
     #[test]

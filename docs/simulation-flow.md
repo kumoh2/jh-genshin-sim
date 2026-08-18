@@ -1,6 +1,60 @@
 # Simulation flow
 
-## Current Direct Hit Lab flow
+## Current party simulation flow
+
+`simulate_party` and the `simulatePartyRotation` WASM operation accept exactly
+four unique members, one shared target, an initial active slot, an explicit
+measurement end, and a structured rotation. The compiler keeps the supplied
+order and assigns every action and hit to its owning slot.
+
+```text
+PartySimulationInput
+  -> validate four unique characters, C0/talent limits, target, and duration
+  -> read Action/Swap/Wait entries without reordering
+  -> compile one of seven sourced character actions onto a shared frame axis
+  -> schedule all owned hits in one deterministic EventEngine
+  -> stop at the explicit measurement end
+  -> aggregate party/character/source totals, expected DPS, max hit, and trace
+  -> return hash, versions, coverage, provenance, warnings, and ordering rule
+  -> versioned WASM DTO -> browser party result screen
+```
+
+Supported slices are Fischl E, Bennett Q, Xiangling Q, Sucrose E, Xingqiu E,
+Nahida press E, and Zhongli Q. Inputs are resolved combat stats; the compiler
+does not synthesize artifacts, weapons, buffs, reactions, energy, cooldowns,
+ICD, aura, hitlag, or attack speed. Therefore this is a real deterministic
+direct-damage party timeline, but it is not yet a complete in-game party DPS
+model. Each source-pinned character action may run once. The current position
+model assumes one stationary target, all planned hits landing, and zero added
+swap latency; each assumption is returned in warnings and coverage.
+
+## Standalone Fischl simulation flow
+
+The first real-character call is `simulate_fischl_oz`. It accepts resolved
+user stats and a fixed C0 Nightrider scenario rather than a user-supplied
+multiplier.
+
+```text
+FischlOzInput
+  -> validate C0 and reachable skill talent 1..10
+  -> lookup pinned summon/Oz multipliers and frames
+  -> calculate each unique expected direct hit
+  -> schedule ActionStart, Oz status, SummonTick, Damage, and ActionEnd events
+  -> run the deterministic event engine through frame 623
+  -> aggregate 11 damage records into total, DPS, max hit, and source shares
+  -> SimulationResult with input hash, versions, coverage, provenance, and trace
+  -> versioned WASM response
+  -> browser character result screen
+```
+
+The returned DPS is `total_damage * 60 / 623`; it is not calibrated to an
+external team result. The 59-frame Oz interval is a gcsim `ASSUMPTION`, and
+the fixed scenario uses gcsim's configurable 10-frame projectile-travel
+default. Reactions, ICD/application, particles, energy, passives,
+Hexerei, constellations, equipment effects, dynamic buffs, and party
+interactions remain `UNSUPPORTED` in this standalone scenario.
+
+## Direct Hit Lab flow
 
 The deployed Phase 2 vertical slice is deliberately smaller than the future
 end-to-end run below:

@@ -31,24 +31,32 @@ types for later work but must not return fabricated combat results.
 
 ## Phase 2 — Character stats, enemy, and basic damage
 
-- **Status:** the direct-hit formula vertical slice is implemented; full build
-  aggregation and versioned enemy/character catalogs remain pending.
+- **Status:** the direct-hit formula, seven pinned character-action slices, and
+  a four-member direct-damage party slice are implemented; full build
+  aggregation and broader catalogs remain pending.
 - **Goal:** calculate non-reaction direct expected damage with full breakdown.
 - **Implemented slice:** user-resolved ATK/DEF/Max HP/EM scaling terms, additive
   base damage, expected crit, DEF/RES, typed warnings/errors, provenance, and
   `FormulaBreakdown`. Inputs are synthetic or user-provided, never silently
   selected game data.
-- **Remaining implementation:** static/dynamic stat blocks and versioned enemy
-  and character data compilation.
+- **Implemented character slices:** gcsim v2.44.2 Fischl E, Bennett Q,
+  Xiangling Q, Sucrose E, Xingqiu E, Nahida press E, and Zhongli Q direct
+  damage from user-resolved snapshots. Character passives are included only
+  where the slice explicitly names and validates them.
+- **Remaining implementation:** static/dynamic stat blocks and versioned enemy,
+  weapon, artifact, and broader character data compilation.
 - **Tests:** KQM formula unit matrix, resistance branch boundaries, defense
   reduction/ignore, monotonic property tests.
 - **Acceptance:** one synthetic hit matches hand/KQM fixtures within documented
   tolerance and explains every factor.
-- **Known limitations:** no elemental application, reactions, real character
-  action timing, or discrete crit procs.
+- **Known limitations:** no elemental application, reactions, dynamic party
+  buffs, equipment, energy/cooldown validation, or discrete crit procs.
 
 ## Phase 3 — Frame/action/rotation execution
 
+- **Status:** a canonical four-member compiler preserves explicit action,
+  swap, and wait order in one shared typed timeline. Seven sourced actions are
+  supported; automatic waits and general action catalogs remain pending.
 - **Goal:** execute the exact structured action order and produce real start,
   hitmark, cancel, swap, and completion frames.
 - **Implementation:** action definitions/segments, active-character state,
@@ -56,8 +64,8 @@ types for later work but must not return fabricated combat results.
   invalid-rotation diagnostics.
 - **Tests:** action-chain timing, cancel tables, explicit order preservation,
   impossible active-character actions, wait logging.
-- **Acceptance:** synthetic four-character rotation produces a reproducible
-  timeline without reordering actions.
+- **Acceptance:** a four-character rotation produces a reproducible timeline,
+  owned damage records, and same-frame order without reordering actions.
 - **Known limitations:** sourced real-character coverage is a small vertical
   slice; hitlag/speed are structural placeholders.
 
@@ -138,8 +146,8 @@ types for later work but must not return fabricated combat results.
 
 ## Phase 10 — WASM API
 
-- **Status:** a versioned WASM boundary is implemented for the Phase 2 direct-
-  hit operation only; the canonical full `simulate` operation remains pending.
+- **Status:** versioned WASM operations are implemented for direct-hit,
+  Fischl C0 E/Oz, and the canonical four-member direct-damage rotation slice.
 - **Goal:** expose the canonical simulation call safely to browsers.
 - **Implementation:** `simulation-wasm`, versioned serde DTOs, validation error
   mapping, compact/full trace options, reproducible input hash.
@@ -151,9 +159,9 @@ types for later work but must not return fabricated combat results.
 
 ## Phase 11 — React UI
 
-- **Status:** a framework-free Direct Hit Lab exercises the real WASM/Core
-  formula at the Pages root. The full React team/rotation application described
-  below remains pending.
+- **Status:** a framework-free four-slot party screen exercises the canonical
+  WASM/Core rotation slice, and retains Fischl and Direct Hit advanced labs.
+  The full React build/equipment application described below remains pending.
 - **Goal:** provide functional team/build/artifact/rotation/enemy/result screens.
 - **Implementation:** React + TypeScript + Vite; action add/delete/reorder;
   contribution/breakdown/timeline views; an SVG horizontal stacked DPS chart;

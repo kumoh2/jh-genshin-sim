@@ -12,9 +12,10 @@
 | License | [MIT](https://github.com/genshinsim/gcsim/blob/3647a07a7cc3004bc1e79d9bb5f7444de20dceaa/LICENSE) |
 
 `KNOWN`: gcsim is a stochastic/Monte Carlo combat simulator. Its architecture
-and data representation are reference material; this project does not copy its
-source. The gcsim MIT notice would have to be retained if substantial code were
-copied, which is intentionally avoided here.
+is reference material and this project keeps an independent Rust design. The
+first Fischl slice does derive exact multiplier and frame tables from the pinned
+snapshot, so the gcsim MIT notice is retained in
+[`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md).
 
 ## Repository responsibility map
 

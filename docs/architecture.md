@@ -37,6 +37,7 @@ Windows, and Linux.
 ```text
 crates/
   simulation-core/     pure domain model, event engine, combat rules
+    src/characters/    source-pinned character action slices
   simulation-data/     future loaders, schema validation, data compilation
   simulation-wasm/     serde/wasm-bindgen boundary for implemented operations
 data/
@@ -46,13 +47,14 @@ data/
   presets/
 docs/
 web/                    future React + TypeScript + Vite application
-site/                   current framework-free Direct Hit Lab
+site/                   current framework-free party UI and advanced labs
 tests/fixtures/         future cross-engine golden fixtures
 ```
 
 `simulation-core` owns all formulas and domain validation. `simulation-wasm`
-currently exposes only the implemented direct-hit operation; its presence does
-not imply that the future full simulation API or character catalog exists.
+currently exposes direct-hit, standalone Fischl, and a four-member
+source-pinned party operation. This narrow catalog does not imply full
+character, build, reaction, or equipment coverage.
 
 ## Public boundary
 
@@ -71,6 +73,11 @@ fn simulate(
 The WASM adapter validates/decodes versioned transport DTOs and compiles string
 keys to numeric runtime IDs before entering the hot path. The Core has no
 `manual` or `automatic` flag.
+
+The implemented `simulate_party` call is the first narrow form of this public
+boundary. It accepts the same `Team` and `Rotation` domain types that future
+manual/search providers must produce. Character multiplier/frame data lives
+under `simulation-core/src/characters/`, outside party orchestration.
 
 ## One-run ownership
 

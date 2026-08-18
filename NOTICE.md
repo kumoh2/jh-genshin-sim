@@ -1,13 +1,16 @@
 # Third-party research notice
 
-This project is an independent implementation. No gcsim source code has been
-copied into this repository.
+This project is an independent implementation. The supported Fischl, Bennett,
+Xiangling, Sucrose, Xingqiu, Nahida, and Zhongli action multiplier and frame
+tables are derived from gcsim v2.44.2; the applicable MIT copyright and license
+text is preserved in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 The design research refers to
 [genshinsim/gcsim](https://github.com/genshinsim/gcsim), which is distributed
 under the MIT License (copyright 2021 genshinsim). See
 [`docs/research/gcsim-architecture.md`](docs/research/gcsim-architecture.md)
-for the exact source snapshot and the concepts reviewed.
+for the source snapshots and concepts reviewed. Character-specific source URLs
+are also retained in the simulation result provenance.
 
 Combat-mechanics explanations also refer to the
 [KeqingMains Theorycrafting Library](https://library.keqingmains.com/). Links,
